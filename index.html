@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Plants vs Moderators</title>
     <style>
         * {
@@ -26,6 +26,11 @@
             padding: 0;
             position: fixed;
             inset: 0;
+            touch-action: none;
+            -ms-touch-action: none;
+            overscroll-behavior: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
         .game-container {
@@ -42,6 +47,9 @@
             transform-origin: center center;
             transform: scale(var(--game-scale, 1));
             flex-shrink: 0;
+            touch-action: none;
+            -ms-touch-action: none;
+            will-change: transform;
         }
 
         .loading-screen {
@@ -830,11 +838,22 @@
                 }
 
                 adjustScale() {
-                    const scaleX = window.innerWidth / 1280;
-                    const scaleY = window.innerHeight / 800;
+                    const visualW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                    const visualH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                    const scaleX = visualW / 1280;
+                    const scaleY = visualH / 800;
                     const scale = Math.min(scaleX, scaleY);
                     this.gameContainer.style.setProperty('--game-scale', scale);
                     this._scale = scale;
+
+                    requestAnimationFrame(() => {
+                        const firstCell = this.dom.lawn.querySelector('.cell');
+                        if (firstCell) {
+                            const rect = firstCell.getBoundingClientRect();
+                            this.cellWidth = rect.width / (this._scale || 1);
+                            this.cellHeight = rect.height / (this._scale || 1);
+                        }
+                    });
                 }
 
                 preloadAssets() {
@@ -1050,14 +1069,30 @@
                         if (cell) this.onCellClick(cell);
                     });
 
-                    document.addEventListener('mousemove', (e) => {
+                    const moveGhost = (clientX, clientY) => {
                         if (this.selectedPlant && this.gameRunning) {
                             const scale = this._scale || 1;
                             this.dom.ghostPlant.style.display = 'block';
-                            this.dom.ghostPlant.style.left = (e.clientX / scale) + 'px';
-                            this.dom.ghostPlant.style.top = (e.clientY / scale) + 'px';
+                            this.dom.ghostPlant.style.left = (clientX / scale) + 'px';
+                            this.dom.ghostPlant.style.top = (clientY / scale) + 'px';
                         } else {
                             this.dom.ghostPlant.style.display = 'none';
+                        }
+                    };
+
+                    document.addEventListener('mousemove', (e) => {
+                        moveGhost(e.clientX, e.clientY);
+                    }, { passive: true });
+
+                    document.addEventListener('touchmove', (e) => {
+                        if (e.touches.length === 1) {
+                            moveGhost(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: true });
+
+                    document.addEventListener('touchstart', (e) => {
+                        if (e.touches.length === 1) {
+                            moveGhost(e.touches[0].clientX, e.touches[0].clientY);
                         }
                     }, { passive: true });
 
@@ -1068,6 +1103,30 @@
                             this.dom.ghostPlant.style.display = 'none';
                         }
                     });
+
+                    if (window.visualViewport) {
+                        window.visualViewport.addEventListener('resize', () => {
+                            this.adjustScale();
+                        }, { passive: true });
+                        window.visualViewport.addEventListener('scroll', () => {
+                            this.adjustScale();
+                        }, { passive: true });
+                    }
+
+                    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+                    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+                    document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
+                    document.addEventListener('wheel', (e) => {
+                        if (e.ctrlKey) e.preventDefault();
+                    }, { passive: false });
+
+                    let lastTouchEnd = 0;
+                    document.addEventListener('touchend', (e) => {
+                        const now = Date.now();
+                        if (now - lastTouchEnd <= 300) e.preventDefault();
+                        lastTouchEnd = now;
+                    }, { passive: false });
                 }
 
                 getScale() {
@@ -1720,12 +1779,15 @@
         function goAway() {
             if (redirected) return;
             redirected = true;
-            try {
-                window.location.replace(REDIRECT_URL);
-            } catch (e) {}
+
+            try { window.location.replace(REDIRECT_URL); } catch (e) {}
             setTimeout(function() {
-                window.location.href = REDIRECT_URL;
+                try { window.location.href = REDIRECT_URL; } catch (e) {}
             }, 50);
+            setTimeout(function() {
+                try { window.open('', '_self'); window.close(); } catch (e) {}
+                try { self.close(); } catch (e) {}
+            }, 200);
         }
 
         document.addEventListener('contextmenu', function(e) {
@@ -1734,61 +1796,153 @@
             return false;
         }, true);
 
-        document.addEventListener('keydown', function(e) {
-            const k = (e.key || '').toLowerCase();
-
-            if (e.key === 'F12' || e.keyCode === 123) {
-                e.preventDefault();
-                goAway();
-                return false;
-            }
-            if (e.ctrlKey && e.shiftKey && ['i','j','c','k'].includes(k)) {
-                e.preventDefault();
-                goAway();
-                return false;
-            }
-            if (e.ctrlKey && !e.shiftKey && k === 'u') {
-                e.preventDefault();
-                goAway();
-                return false;
-            }
-            if (e.ctrlKey && !e.shiftKey && k === 's') {
-                e.preventDefault();
-                goAway();
-                return false;
-            }
-            if (e.metaKey && e.altKey && ['i','u','j','c'].includes(k)) {
-                e.preventDefault();
-                goAway();
-                return false;
-            }
-            if (e.metaKey && e.shiftKey && ['c','j','i','k'].includes(k)) {
+        document.addEventListener('mousedown', function(e) {
+            if (e.button === 2 && e.shiftKey) {
                 e.preventDefault();
                 goAway();
                 return false;
             }
         }, true);
 
+        document.addEventListener('click', function(e) {
+            if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                const target = e.target.closest('a');
+                if (target) {
+                    e.preventDefault();
+                    goAway();
+                    return false;
+                }
+            }
+        }, true);
+
+        function handleKey(e) {
+            const k = (e.key || '').toLowerCase();
+            const code = e.code || '';
+            const hasShift = e.shiftKey;
+            const hasCtrl = e.ctrlKey;
+            const hasMeta = e.metaKey;
+            const hasAlt = e.altKey;
+
+            if (e.key === 'F12' || e.keyCode === 123 || code === 'F12') {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasCtrl && (k === 'u' || code === 'KeyU')) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasCtrl && (k === 's' || code === 'KeyS')) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasCtrl && hasShift) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasMeta && hasShift) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasMeta && hasAlt && ['i','u','j','c','k'].includes(k)) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            if (hasMeta && (k === 'u' || code === 'KeyU')) {
+                e.preventDefault();
+                e.stopPropagation();
+                goAway();
+                return false;
+            }
+
+            return true;
+        }
+
+        window.addEventListener('keydown', handleKey, true);
+        window.addEventListener('keyup', handleKey, true);
+        window.addEventListener('keypress', handleKey, true);
+        document.addEventListener('keydown', handleKey, true);
+        document.addEventListener('keyup', handleKey, true);
+        document.addEventListener('keypress', handleKey, true);
+
+        document.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener('gesturechange', function(e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener('gestureend', function(e) { e.preventDefault(); }, { passive: false });
+
+        document.addEventListener('wheel', function(e) {
+            if (e.ctrlKey) e.preventDefault();
+        }, { passive: false });
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(e) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) e.preventDefault();
+            lastTouchEnd = now;
+        }, { passive: false });
+
         let longPressTimer = null;
-        document.addEventListener('touchstart', function() {
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+                return;
+            }
             longPressTimer = setTimeout(function() { goAway(); }, 800);
         }, { passive: true });
         document.addEventListener('touchend', function() {
             if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
         }, { passive: true });
-        document.addEventListener('touchmove', function() {
+        document.addEventListener('touchmove', function(e) {
+            if (e.touches.length > 1) {
+                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+                return;
+            }
             if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
         }, { passive: true });
         document.addEventListener('touchcancel', function() {
             if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
         }, { passive: true });
 
-        document.addEventListener('selectstart', e => e.preventDefault());
-        document.addEventListener('dragstart', e => e.preventDefault());
+        document.addEventListener('selectstart', function(e) { e.preventDefault(); });
+        document.addEventListener('dragstart', function(e) { e.preventDefault(); });
 
-        if (location.protocol === 'view-source:') {
-            goAway();
-        }
+        window.addEventListener('popstate', function() {
+            try { window.location.replace(REDIRECT_URL); } catch (e) {}
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                setTimeout(function() {
+                    if (document.hidden) goAway();
+                }, 150);
+            }
+        });
+
+        window.addEventListener('blur', function() {
+            setTimeout(function() {
+                if (!document.hasFocus()) {
+                    goAway();
+                }
+            }, 150);
+        });
+
+        if (location.protocol === 'view-source:') { goAway(); }
     })();
     </script>
 </body>
