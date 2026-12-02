@@ -16,33 +16,18 @@
     }
 
     let shopAudio = null;
-
-    function getDiscountLabel(price) {
-        if (price >= 100) return '';
-        const discount = 100 - price;
-        return `СКИДКА ${discount}%`;
-    }
+    let menuMusicWasPlaying = false;
 
     function openShop() {
-        if (document.getElementById('shopOverlay')) return;
+        const page = document.getElementById('shopPage');
+        if (!page || page.classList.contains('open')) return;
 
-        const overlay = document.createElement('div');
-        overlay.id = 'shopOverlay';
-        overlay.className = 'shop-overlay';
-        overlay.innerHTML = `
-            <div class="shop-window">
-                <button class="shop-close" id="shopClose">✕</button>
-                <div class="shop-left">
-                    <div class="shop-title">МАГАЗИН</div>
-                    <div class="shop-shelf" id="shopShelf"></div>
-                </div>
-                <div class="shop-right">
-                    <div class="shop-speech" id="shopSpeech"></div>
-                    <img class="shop-zheka" id="shopZheka" src="жека.gif" alt="Жека">
-                </div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
+        const menu = document.getElementById('menuOverlay');
+        if (menu) menu.classList.add('hidden');
+
+        page.classList.add('open');
+        renderShelf();
+        updateCoins();
 
         try {
             shopAudio = new Audio('shop2.mp3');
@@ -52,27 +37,45 @@
         } catch (e) {}
 
         const speech = document.getElementById('shopSpeech');
-        speech.textContent = 'ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТ! ТЫ МОЖЕШЬ ТУТ КУПИТЬ РАСТЕНИЕ ЗА ТИКЕТГИФ.';
+        if (speech) speech.textContent = 'ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТ!';
 
         const zheka = document.getElementById('shopZheka');
-        zheka.addEventListener('click', () => {
-            speech.textContent = randomFraza();
-        });
+        if (zheka && !zheka.dataset.bound) {
+            zheka.dataset.bound = '1';
+            zheka.addEventListener('click', () => {
+                const sp = document.getElementById('shopSpeech');
+                if (sp) sp.textContent = randomFraza();
+            });
+        }
 
-        renderShelf();
-
-        document.getElementById('shopClose').addEventListener('click', closeShop);
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) closeShop(); });
+        const back = document.getElementById('shopBackBtn');
+        if (back && !back.dataset.bound) {
+            back.dataset.bound = '1';
+            back.addEventListener('click', closeShop);
+        }
     }
 
     function closeShop() {
-        const o = document.getElementById('shopOverlay');
-        if (o) o.remove();
+        const page = document.getElementById('shopPage');
+        if (!page) return;
+        page.classList.remove('open');
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
+
+        const menu = document.getElementById('menuOverlay');
+        if (menu) menu.classList.remove('hidden');
+
+        if (window.__game && window.__game.audioManager) {
+            try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
+        }
+    }
+
+    function updateCoins() {
+        const el = document.getElementById('shopCoins');
+        if (el && window.Account) el.textContent = window.Account.coins;
     }
 
     function renderShelf() {
-        const shelf = document.getElementById('shopShelf');
+        const shelf = document.getElementById('shopBank');
         if (!shelf) return;
         const acc = window.Account;
         if (!acc) return;
@@ -83,7 +86,6 @@
             const canBuy = !bought && acc.data.purchasedPlants.length < MAX_PURCHASED && acc.coins >= p.price;
             const card = document.createElement('div');
             card.className = 'shop-card' + (bought ? ' bought' : '');
-            const disc = getDiscountLabel(p.price);
             card.innerHTML = `
                 <div class="shop-card-img"><img src="${p.img}" alt=""></div>
                 <div class="shop-card-name">${p.name}</div>
@@ -91,7 +93,6 @@
                     <img src="gifmoney.png" alt="">
                     <span>${p.price}</span>
                 </div>
-                ${disc ? `<div class="shop-card-discount">${disc}</div>` : ''}
                 <button class="shop-card-buy" ${bought || !canBuy ? 'disabled' : ''}>
                     ${bought ? 'КУПЛЕНО' : 'КУПИТЬ'}
                 </button>
@@ -103,7 +104,9 @@
                     if (acc.spendCoins(p.price)) {
                         acc.data.purchasedPlants.push(p.id);
                         acc.emit();
-                        document.getElementById('shopSpeech').textContent = 'ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?';
+                        updateCoins();
+                        const sp = document.getElementById('shopSpeech');
+                        if (sp) sp.textContent = 'ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?';
                         renderShelf();
                     }
                 });
@@ -113,7 +116,7 @@
 
         if (acc.data.purchasedPlants.length >= MAX_PURCHASED) {
             const note = document.createElement('div');
-            note.className = 'shop-note';
+            note.style.cssText = 'width:100%;color:#ffd200;font-weight:900;text-align:center;padding:10px;';
             note.textContent = 'БОЛЬШЕ 20 РАСТЕНИЙ КУПИТЬ НЕЛЬЗЯ.';
             shelf.appendChild(note);
         }
