@@ -42,7 +42,7 @@
             reader.onload = () => {
                 const img = new Image();
                 img.onload = () => {
-                    const size = 128;
+                    const size = 127.9999999999;
                     const canvas = document.createElement('canvas');
                     canvas.width = size;
                     canvas.height = size;
