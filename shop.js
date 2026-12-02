@@ -16,7 +16,12 @@
     }
 
     let shopAudio = null;
-    let menuMusicWasPlaying = false;
+    let selectedId = null;
+
+    function say(text) {
+        const sp = document.getElementById('shopSpeech');
+        if (sp) sp.textContent = text;
+    }
 
     function openShop() {
         const page = document.getElementById('shopPage');
@@ -26,6 +31,7 @@
         if (menu) menu.classList.add('hidden');
 
         page.classList.add('open');
+        selectedId = null;
         renderShelf();
         updateCoins();
 
@@ -36,16 +42,12 @@
             shopAudio.play().catch(() => {});
         } catch (e) {}
 
-        const speech = document.getElementById('shopSpeech');
-        if (speech) speech.textContent = 'ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТ!';
+        say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТ!');
 
         const zheka = document.getElementById('shopZheka');
         if (zheka && !zheka.dataset.bound) {
             zheka.dataset.bound = '1';
-            zheka.addEventListener('click', () => {
-                const sp = document.getElementById('shopSpeech');
-                if (sp) sp.textContent = randomFraza();
-            });
+            zheka.addEventListener('click', () => say(randomFraza()));
         }
 
         const back = document.getElementById('shopBackBtn');
@@ -74,6 +76,34 @@
         if (el && window.Account) el.textContent = window.Account.coins;
     }
 
+    function isBought(acc, p) {
+        return acc.data.purchasedPlants.includes(p.id);
+    }
+
+    function buy(acc, p, slotEl) {
+        if (isBought(acc, p)) return;
+        if (acc.data.purchasedPlants.length >= MAX_PURCHASED) {
+            say('БОЛЬШЕ 20 РАСТЕНИЙ НЕЛЬЗЯ!');
+            return;
+        }
+        if (acc.coins < p.price) {
+            say('МАЛО МОНЕТ! ПРИХОДИ, КОГДА РАЗБОГАТЕЕШЬ.');
+            if (slotEl) {
+                slotEl.classList.remove('shake');
+                void slotEl.offsetWidth;
+                slotEl.classList.add('shake');
+            }
+            return;
+        }
+        if (acc.spendCoins(p.price)) {
+            acc.data.purchasedPlants.push(p.id);
+            acc.emit();
+            updateCoins();
+            say('ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?');
+            renderShelf();
+        }
+    }
+
     function renderShelf() {
         const shelf = document.getElementById('shopBank');
         if (!shelf) return;
@@ -81,45 +111,67 @@
         if (!acc) return;
 
         shelf.innerHTML = '';
-        SHOP_PLANTS.forEach(p => {
-            const bought = acc.data.purchasedPlants.includes(p.id);
-            const canBuy = !bought && acc.data.purchasedPlants.length < MAX_PURCHASED && acc.coins >= p.price;
-            const card = document.createElement('div');
-            card.className = 'shop-card' + (bought ? ' bought' : '');
-            card.innerHTML = `
-                <div class="shop-card-img"><img src="${p.img}" alt=""></div>
-                <div class="shop-card-name">${p.name}</div>
-                <div class="shop-card-price">
-                    <img src="gifmoney.png" alt="">
-                    <span>${p.price}</span>
-                </div>
-                <button class="shop-card-buy" ${bought || !canBuy ? 'disabled' : ''}>
-                    ${bought ? 'КУПЛЕНО' : 'КУПИТЬ'}
-                </button>
-            `;
-            if (!bought) {
-                card.querySelector('.shop-card-buy').addEventListener('click', () => {
-                    if (acc.data.purchasedPlants.length >= MAX_PURCHASED) return;
-                    if (acc.coins < p.price) return;
-                    if (acc.spendCoins(p.price)) {
-                        acc.data.purchasedPlants.push(p.id);
-                        acc.emit();
-                        updateCoins();
-                        const sp = document.getElementById('shopSpeech');
-                        if (sp) sp.textContent = 'ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?';
-                        renderShelf();
-                    }
-                });
+
+        const grid = document.createElement('div');
+        grid.className = 'shop-grid';
+        const detail = document.createElement('div');
+        detail.className = 'shop-detail';
+
+        function renderDetail() {
+            const p = SHOP_PLANTS.find(x => x.id === selectedId);
+            if (!p) {
+                detail.innerHTML = '<div class="shop-detail-info"><div class="shop-detail-name">ВЫБЕРИ ТОВАР</div>' +
+                    '<div class="shop-detail-sub">Нажми на карточку, чтобы посмотреть цену</div></div>';
+                return;
             }
-            shelf.appendChild(card);
+            const bought = isBought(acc, p);
+            const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
+            const poor = acc.coins < p.price;
+            let label = 'КУПИТЬ';
+            let sub = 'Цена: ' + p.price + ' монет';
+            if (bought) { label = 'КУПЛЕНО'; sub = 'Уже в твоей коллекции'; }
+            else if (full) { label = 'ПОЛНО'; sub = 'Больше 20 растений купить нельзя'; }
+            else if (poor) { label = 'МАЛО МОНЕТ'; sub = 'Не хватает ' + (p.price - acc.coins) + ' монет'; }
+
+            detail.innerHTML = `
+                <img class="shop-detail-img" src="${p.img}" alt="">
+                <div class="shop-detail-info">
+                    <div class="shop-detail-name">${p.name}</div>
+                    <div class="shop-detail-sub">${sub}</div>
+                </div>
+                <button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>
+            `;
+            const btn = detail.querySelector('.shop-detail-buy');
+            btn.addEventListener('click', () => {
+                const slot = grid.querySelector('.shop-slot[data-id="' + p.id + '"]');
+                buy(acc, p, slot);
+            });
+        }
+
+        SHOP_PLANTS.forEach(p => {
+            const bought = isBought(acc, p);
+            const cant = !bought && acc.coins < p.price;
+            const slot = document.createElement('div');
+            slot.className = 'shop-slot' + (bought ? ' bought' : '') + (cant ? ' cant' : '') +
+                (p.id === selectedId ? ' selected' : '');
+            slot.dataset.id = p.id;
+            slot.innerHTML = `
+                <img class="shop-slot-img" src="${p.img}" alt="${p.name}">
+                ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
+                <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>
+            `;
+            slot.addEventListener('click', () => {
+                selectedId = p.id;
+                grid.querySelectorAll('.shop-slot').forEach(s => s.classList.toggle('selected', s === slot));
+                renderDetail();
+                say(p.name.toUpperCase() + '! ' + (bought ? 'ЭТО У ТЕБЯ УЖЕ ЕСТЬ.' : 'ВСЕГО ЗА ' + p.price + '!'));
+            });
+            grid.appendChild(slot);
         });
 
-        if (acc.data.purchasedPlants.length >= MAX_PURCHASED) {
-            const note = document.createElement('div');
-            note.style.cssText = 'width:100%;color:#ffd200;font-weight:900;text-align:center;padding:10px;';
-            note.textContent = 'БОЛЬШЕ 20 РАСТЕНИЙ КУПИТЬ НЕЛЬЗЯ.';
-            shelf.appendChild(note);
-        }
+        shelf.appendChild(grid);
+        shelf.appendChild(detail);
+        renderDetail();
     }
 
     window.Shop = { open: openShop, close: closeShop, SHOP_PLANTS };
