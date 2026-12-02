@@ -163,6 +163,7 @@
             zombie.element.remove();
             const idx = this.zombies.indexOf(zombie);
             if (idx > -1) this.zombies.splice(idx, 1);
+            if (window.Tickets) window.Tickets.onZombieKilled();
         }
     };
 
