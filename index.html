@@ -683,153 +683,134 @@
         .shop-btn:hover { transform: scale(1.05); }
         .shop-btn:active { transform: scale(0.95); }
 
-        .shop-page {
-            position: absolute;
+        .shop-overlay {
+            position: fixed;
             inset: 0;
-            z-index: 1500;
-            display: none;
-            flex-direction: column;
-            background: #1a1208;
-        }
-        .shop-page.open { display: flex; }
-        .shop-page-bg {
-            position: absolute;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            filter: brightness(0.55);
-            z-index: 0;
-        }
-        .shop-page-header {
-            position: relative;
-            z-index: 2;
+            z-index: 2500;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: rgba(0,0,0,0.6);
-            border-bottom: 3px solid #3a1e0a;
+            justify-content: center;
+            background: rgba(0,0,0,0.75);
         }
-        .shop-page-back {
-            background: #ffd200;
-            border: 3px solid #000;
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-weight: 900;
-            font-size: 14px;
-            cursor: pointer;
-            color: #000;
-        }
-        .shop-page-title {
-            color: #ffd200;
-            font-size: 26px;
-            font-weight: 900;
-            text-shadow: 0 2px 2px #000;
-        }
-        .shop-page-coins {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #fff;
-            font-weight: 900;
-            font-size: 18px;
-        }
-        .shop-page-coins img { width: 24px; height: 24px; object-fit: contain; }
-        .shop-page-body {
+        .shop-window {
             position: relative;
-            z-index: 2;
-            flex: 1;
+            z-index: 1;
+            width: 1100px;
+            max-width: 95vw;
+            height: 640px;
+            max-height: 92vh;
             display: flex;
-            padding: 16px;
-            gap: 16px;
+            background: rgba(20,15,10,0.85);
+            border: 4px solid #3a1e0a;
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
             overflow: hidden;
         }
-        .shop-bank {
+        .shop-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 5;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ffd200;
+            border: 3px solid #000;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .shop-left {
             flex: 1;
             display: flex;
-            flex-wrap: wrap;
-            align-content: flex-start;
-            gap: 10px;
-            padding: 12px;
-            background: url('three.png') center/cover no-repeat, #7a4a1e;
-            border: 3px solid #3a1e0a;
-            border-radius: 10px;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+        .shop-title {
+            color: #ffd200;
+            font-size: 28px;
+            font-weight: 900;
+            text-shadow: 0 2px 2px #000;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .shop-shelf {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
             overflow-y: auto;
+            padding: 6px;
         }
         .shop-card {
             position: relative;
-            width: 120px;
-            height: 160px;
+            background: linear-gradient(135deg, #e9e0b5 0%, #cfc28b 50%, #a99a65 100%);
+            border: 3px solid #301a0c;
+            border-radius: 8px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            background: linear-gradient(135deg, #e9e0b5 0%, #cfc28b 50%, #a99a65 100%);
-            border: 2px solid #301a0c;
-            border-radius: 4px;
-            box-shadow: inset 1px 1px 0 rgba(255,255,255,0.65), inset -1px -1px 0 rgba(0,0,0,0.35), 0 2px 2px rgba(0,0,0,0.5);
-            padding-top: 6px;
+            gap: 6px;
         }
-        .shop-card.bought { filter: grayscale(0.6); }
+        .shop-card.bought { filter: grayscale(0.5); }
         .shop-card-img {
-            width: 70px;
-            height: 70px;
+            width: 90px;
+            height: 90px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         .shop-card-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        .shop-card-name {
-            margin-top: 4px;
-            font-weight: 900;
-            font-size: 13px;
-            color: #21150b;
-            text-align: center;
-        }
+        .shop-card-name { font-weight: 900; color: #21150b; }
         .shop-card-price {
-            position: absolute;
-            bottom: 40px;
-            left: 0;
-            right: 0;
-            height: 18px;
             display: flex;
-            justify-content: center;
             align-items: center;
             gap: 4px;
-            background: #eee4c3;
-            border-top: 1px solid #6b542d;
-            border-bottom: 1px solid #6b542d;
-            font-size: 12px;
             font-weight: 900;
-            color: #21150b;
+            color: #fff;
+            text-shadow: 0 1px 2px #000;
         }
-        .shop-card-price img { width: 14px; height: 14px; }
-        .shop-card-buy {
+        .shop-card-price img { width: 18px; height: 18px; }
+        .shop-card-discount {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 38px;
+            top: 4px;
+            left: 4px;
+            background: #d40000;
+            color: #fff;
+            font-size: 10px;
             font-weight: 900;
-            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .shop-card-buy {
+            width: 100%;
+            padding: 6px;
+            font-weight: 900;
             background: #8cd44a;
-            border: none;
-            border-top: 2px solid #301a0c;
-            border-radius: 0 0 3px 3px;
+            border: 2px solid #301a0c;
+            border-radius: 6px;
             cursor: pointer;
         }
         .shop-card-buy:disabled { background: #999; cursor: not-allowed; }
-        .shop-zheka-col {
-            width: 320px;
+        .shop-note {
+            grid-column: 1 / -1;
+            color: #ffd200;
+            font-weight: 900;
+            text-align: center;
+            padding: 10px;
+        }
+        .shop-right {
+            width: 340px;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-end;
-            padding: 12px;
-            background: rgba(0,0,0,0.35);
-            border: 3px solid #3a1e0a;
-            border-radius: 10px;
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            position: relative;
         }
         .shop-speech {
             background: #fff;
@@ -855,193 +836,10 @@
         }
         .shop-zheka {
             max-width: 100%;
-            max-height: 70%;
+            max-height: 60%;
             cursor: pointer;
             object-fit: contain;
         }
-        /* ===== Новый магазин (стиль Mewgenics: бумага, чёрный контур, ценники) ===== */
-        .shop-page { background: #2a1620; }
-        .shop-page-bg { filter: brightness(0.35) saturate(0.8); }
-        .shop-page-header {
-            background: #f3e6c8;
-            border-bottom: 5px solid #000;
-            padding: 8px 18px;
-        }
-        .shop-page-back {
-            background: #fff;
-            border: 4px solid #000;
-            border-radius: 6px;
-            box-shadow: 3px 3px 0 #000;
-            transform: rotate(-2deg);
-            transition: transform .1s;
-        }
-        .shop-page-back:hover { transform: rotate(-2deg) scale(1.06); background: #ffd9d9; }
-        .shop-page-title {
-            color: #c4231f;
-            font-size: 34px;
-            letter-spacing: 3px;
-            text-shadow: 3px 3px 0 #000;
-            transform: rotate(-1.5deg);
-        }
-        .shop-page-coins {
-            background: #fff;
-            color: #000;
-            border: 4px solid #000;
-            border-radius: 6px;
-            padding: 3px 12px;
-            box-shadow: 3px 3px 0 #000;
-            transform: rotate(1.5deg);
-        }
-        .shop-bank {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            flex-wrap: nowrap;
-            gap: 14px;
-            padding: 16px;
-            background: #f3e6c8;
-            border: 5px solid #000;
-            border-radius: 10px;
-            box-shadow: 6px 6px 0 rgba(0,0,0,.6);
-            overflow-y: auto;
-        }
-        .shop-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, 132px);
-            gap: 16px 14px;
-            justify-content: center;
-            align-content: start;
-        }
-        .shop-slot {
-            position: relative;
-            width: 132px;
-            height: 150px;
-            background: #fff;
-            border: 4px solid #000;
-            border-radius: 8px;
-            box-shadow: 4px 4px 0 #000;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform .1s, box-shadow .1s;
-            padding: 0;
-        }
-        .shop-slot:nth-child(odd)  { transform: rotate(-1.5deg); }
-        .shop-slot:nth-child(even) { transform: rotate(1.5deg); }
-        .shop-slot:hover { transform: rotate(0) translateY(-4px) scale(1.05); box-shadow: 6px 8px 0 #000; z-index: 3; }
-        .shop-slot.selected { background: #fff3a8; outline: 4px dashed #c4231f; outline-offset: 3px; }
-        .shop-slot-img { width: 88px; height: 88px; object-fit: contain; margin-bottom: 22px; }
-        .shop-slot-tag {
-            position: absolute;
-            left: 50%;
-            bottom: -14px;
-            transform: translateX(-50%) rotate(-3deg);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            background: #ffd200;
-            border: 3px solid #000;
-            border-radius: 4px;
-            padding: 1px 10px;
-            font-weight: 900;
-            font-size: 16px;
-            color: #000;
-            white-space: nowrap;
-        }
-        .shop-slot-tag img { width: 16px; height: 16px; object-fit: contain; }
-        .shop-slot.cant .shop-slot-tag { background: #ff8b8b; }
-        .shop-slot.bought { background: #d9d2c0; }
-        .shop-slot.bought .shop-slot-img { filter: grayscale(1); opacity: .55; }
-        .shop-slot-sold {
-            position: absolute;
-            top: 38%;
-            left: -8px;
-            right: -8px;
-            text-align: center;
-            font-weight: 900;
-            font-size: 20px;
-            color: #c4231f;
-            border: 4px solid #c4231f;
-            background: rgba(255,255,255,.85);
-            transform: rotate(-12deg);
-            letter-spacing: 2px;
-        }
-        .shop-detail {
-            margin-top: auto;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            background: #fff;
-            border: 4px solid #000;
-            border-radius: 8px;
-            box-shadow: 4px 4px 0 #000;
-            padding: 10px 14px;
-            min-height: 92px;
-        }
-        .shop-detail-img { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
-        .shop-detail-info { flex: 1; color: #000; }
-        .shop-detail-name { font-weight: 900; font-size: 22px; }
-        .shop-detail-sub { font-weight: 700; font-size: 14px; color: #555; margin-top: 2px; }
-        .shop-detail-buy {
-            background: #8cd44a;
-            border: 4px solid #000;
-            border-radius: 6px;
-            box-shadow: 3px 3px 0 #000;
-            font-weight: 900;
-            font-size: 18px;
-            padding: 10px 22px;
-            cursor: pointer;
-            transition: transform .1s;
-        }
-        .shop-detail-buy:hover:not(:disabled) { transform: scale(1.07) rotate(-2deg); }
-        .shop-detail-buy:active:not(:disabled) { transform: scale(.95); }
-        .shop-detail-buy:disabled { background: #bbb; cursor: not-allowed; box-shadow: none; }
-        .shop-slot.shake { animation: shopShake .3s; }
-        @keyframes shopShake {
-            0%,100% { margin-left: 0; } 25% { margin-left: -6px; } 75% { margin-left: 6px; }
-        }
-        .shop-zheka-col { background: rgba(0,0,0,.45); border: 5px solid #000; box-shadow: 6px 6px 0 rgba(0,0,0,.6); }
-        .shop-speech { border: 4px solid #000; box-shadow: 3px 3px 0 #000; }
-        /* ===== 4 карточки = 4 четверти панели, Жека крупнее ===== */
-        .shop-page-body { padding: 14px; gap: 14px; }
-        .shop-bank { padding: 14px; overflow: hidden; }
-        .shop-grid {
-            flex: 1;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 14px;
-            justify-content: stretch;
-            align-content: stretch;
-            min-height: 0;
-        }
-        .shop-slot {
-            width: auto;
-            height: auto;
-            min-height: 0;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 10px 14px 12px;
-            transform: none !important;
-            overflow: visible;
-        }
-        .shop-slot:hover { transform: translateY(-3px) !important; }
-        .shop-slot-name { font-weight: 900; font-size: 22px; color: #000; text-align: center; }
-        .shop-slot-img { flex: 1; min-height: 0; width: 100%; max-width: 200px; height: auto; margin: 6px 0; }
-        .shop-slot-tag {
-            position: static;
-            transform: rotate(-3deg);
-            font-size: 20px;
-            padding: 2px 14px;
-            margin-bottom: 8px;
-        }
-        .shop-slot-tag img { width: 20px; height: 20px; }
-        .shop-slot .shop-detail-buy { width: 100%; padding: 8px 10px; font-size: 18px; }
-        .shop-slot-sold { top: 40%; }
-        .shop-zheka-col { width: 470px; padding: 14px; }
-        .shop-speech { font-size: 17px; padding: 14px; }
-        .shop-zheka { max-height: 82%; width: 100%; }
     </style>
 </head>
 <body>
@@ -1068,26 +866,6 @@
                 <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
             </div>
         </div>
-
-        <div class="shop-page" id="shopPage">
-            <div class="shop-page-bg" style="background-image:url('shop_bg.png')"></div>
-            <div class="shop-page-header">
-                <button class="shop-page-back" id="shopBackBtn">← НАЗАД</button>
-                <div class="shop-page-title">МАГАЗИН</div>
-                <div class="shop-page-coins">
-                    <img src="gifmoney.png" alt="">
-                    <span id="shopCoins">0</span>
-                </div>
-            </div>
-            <div class="shop-page-body">
-                <div class="shop-bank" id="shopBank"></div>
-                <div class="shop-zheka-col">
-                    <div class="shop-speech" id="shopSpeech"></div>
-                    <img class="shop-zheka" id="shopZheka" src="fort.gif" alt="Жека">
-                </div>
-            </div>
-        </div>
-
         <div class="top-bar">
             <div class="sun-meter">
                 <div class="sun-orb">
@@ -1314,4 +1092,4 @@
     })();
     </script>
 </body>
-    </html>
+</html>
