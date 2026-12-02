@@ -859,6 +859,150 @@
             cursor: pointer;
             object-fit: contain;
         }
+        /* ===== Новый магазин (стиль Mewgenics: бумага, чёрный контур, ценники) ===== */
+        .shop-page { background: #2a1620; }
+        .shop-page-bg { filter: brightness(0.35) saturate(0.8); }
+        .shop-page-header {
+            background: #f3e6c8;
+            border-bottom: 5px solid #000;
+            padding: 8px 18px;
+        }
+        .shop-page-back {
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 6px;
+            box-shadow: 3px 3px 0 #000;
+            transform: rotate(-2deg);
+            transition: transform .1s;
+        }
+        .shop-page-back:hover { transform: rotate(-2deg) scale(1.06); background: #ffd9d9; }
+        .shop-page-title {
+            color: #c4231f;
+            font-size: 34px;
+            letter-spacing: 3px;
+            text-shadow: 3px 3px 0 #000;
+            transform: rotate(-1.5deg);
+        }
+        .shop-page-coins {
+            background: #fff;
+            color: #000;
+            border: 4px solid #000;
+            border-radius: 6px;
+            padding: 3px 12px;
+            box-shadow: 3px 3px 0 #000;
+            transform: rotate(1.5deg);
+        }
+        .shop-bank {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            gap: 14px;
+            padding: 16px;
+            background: #f3e6c8;
+            border: 5px solid #000;
+            border-radius: 10px;
+            box-shadow: 6px 6px 0 rgba(0,0,0,.6);
+            overflow-y: auto;
+        }
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 132px);
+            gap: 16px 14px;
+            justify-content: center;
+            align-content: start;
+        }
+        .shop-slot {
+            position: relative;
+            width: 132px;
+            height: 150px;
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 8px;
+            box-shadow: 4px 4px 0 #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .1s, box-shadow .1s;
+            padding: 0;
+        }
+        .shop-slot:nth-child(odd)  { transform: rotate(-1.5deg); }
+        .shop-slot:nth-child(even) { transform: rotate(1.5deg); }
+        .shop-slot:hover { transform: rotate(0) translateY(-4px) scale(1.05); box-shadow: 6px 8px 0 #000; z-index: 3; }
+        .shop-slot.selected { background: #fff3a8; outline: 4px dashed #c4231f; outline-offset: 3px; }
+        .shop-slot-img { width: 88px; height: 88px; object-fit: contain; margin-bottom: 22px; }
+        .shop-slot-tag {
+            position: absolute;
+            left: 50%;
+            bottom: -14px;
+            transform: translateX(-50%) rotate(-3deg);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #ffd200;
+            border: 3px solid #000;
+            border-radius: 4px;
+            padding: 1px 10px;
+            font-weight: 900;
+            font-size: 16px;
+            color: #000;
+            white-space: nowrap;
+        }
+        .shop-slot-tag img { width: 16px; height: 16px; object-fit: contain; }
+        .shop-slot.cant .shop-slot-tag { background: #ff8b8b; }
+        .shop-slot.bought { background: #d9d2c0; }
+        .shop-slot.bought .shop-slot-img { filter: grayscale(1); opacity: .55; }
+        .shop-slot-sold {
+            position: absolute;
+            top: 38%;
+            left: -8px;
+            right: -8px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: #c4231f;
+            border: 4px solid #c4231f;
+            background: rgba(255,255,255,.85);
+            transform: rotate(-12deg);
+            letter-spacing: 2px;
+        }
+        .shop-detail {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 8px;
+            box-shadow: 4px 4px 0 #000;
+            padding: 10px 14px;
+            min-height: 92px;
+        }
+        .shop-detail-img { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+        .shop-detail-info { flex: 1; color: #000; }
+        .shop-detail-name { font-weight: 900; font-size: 22px; }
+        .shop-detail-sub { font-weight: 700; font-size: 14px; color: #555; margin-top: 2px; }
+        .shop-detail-buy {
+            background: #8cd44a;
+            border: 4px solid #000;
+            border-radius: 6px;
+            box-shadow: 3px 3px 0 #000;
+            font-weight: 900;
+            font-size: 18px;
+            padding: 10px 22px;
+            cursor: pointer;
+            transition: transform .1s;
+        }
+        .shop-detail-buy:hover:not(:disabled) { transform: scale(1.07) rotate(-2deg); }
+        .shop-detail-buy:active:not(:disabled) { transform: scale(.95); }
+        .shop-detail-buy:disabled { background: #bbb; cursor: not-allowed; box-shadow: none; }
+        .shop-slot.shake { animation: shopShake .3s; }
+        @keyframes shopShake {
+            0%,100% { margin-left: 0; } 25% { margin-left: -6px; } 75% { margin-left: 6px; }
+        }
+        .shop-zheka-col { background: rgba(0,0,0,.45); border: 5px solid #000; box-shadow: 6px 6px 0 rgba(0,0,0,.6); }
+        .shop-speech { border: 4px solid #000; box-shadow: 3px 3px 0 #000; }
     </style>
 </head>
 <body>
