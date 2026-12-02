@@ -8,7 +8,7 @@
         { id: 'egg',        name: 'Яйцо',        img: 'egg.webp',       price: 100 }
     ];
 
-    const MAX_PURCHASED = 4;
+    const MAX_PURCHASED = 20;
 
     function randomFraza() {
         const arr = window.SHEKA_FRAZY || ['ХЕЕЙ, Я ЖЕКА!'];
@@ -30,7 +30,6 @@
         overlay.id = 'shopOverlay';
         overlay.className = 'shop-overlay';
         overlay.innerHTML = `
-            <div class="shop-bg" style="background-image:url('shop_bg.png')"></div>
             <div class="shop-window">
                 <button class="shop-close" id="shopClose">✕</button>
                 <div class="shop-left">
@@ -115,7 +114,7 @@
         if (acc.data.purchasedPlants.length >= MAX_PURCHASED) {
             const note = document.createElement('div');
             note.className = 'shop-note';
-            note.textContent = 'БОЛЬШЕ 4 РАСТЕНИЙ КУПИТЬ НЕЛЬЗЯ.';
+            note.textContent = 'БОЛЬШЕ 20 РАСТЕНИЙ КУПИТЬ НЕЛЬЗЯ.';
             shelf.appendChild(note);
         }
     }
