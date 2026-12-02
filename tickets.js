@@ -4,7 +4,7 @@
     const DROP_TABLE = [
         { type: 'common',  chance: 0.60, tickets: 10, img: 'gifmoney.png' },
         { type: 'gold',    chance: 0.30, tickets: 25, img: 'gifmoney.png' },
-        { type: 'diamond', chance: 0.10, tickets: 50, img: 'gifmoney.png' }
+        { type: 'diamond', chance: 0.10, tickets: 49, img: 'gifmoney.png' }
     ];
 
     function rollDrop() {
