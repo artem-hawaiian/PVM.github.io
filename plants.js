@@ -313,71 +313,60 @@
         }
     };
 
-Game.prototype.explodeMina = function (row, col, mina) {
-    if (mina.exploded) return;
-    mina.exploded = true;
+    Game.prototype.explodeMina = function (row, col, mina) {
+        if (mina.exploded) return;
+        mina.exploded = true;
 
-    const cell = this.dom.lawn.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-    const explosion = document.createElement('img');
-    explosion.src = IMAGES.explosion;
-    explosion.className = 'explosion';
-    if (cell) {
-        explosion.style.left = '50%';
-        explosion.style.top = '50%';
-        cell.appendChild(explosion);
-        setTimeout(() => { if (explosion.parentNode) explosion.remove(); }, 800);
-    }
-
-    this.audioManager.playSound('boom');
-
-    const hitZombies = (damage) => {
-        this.zombies.slice().forEach(zombie => {
-            if (!zombie.alive || zombie.row !== row) return;
-            const zombieCol = Math.floor(zombie.x / this.cellWidth);
-            if (zombieCol === col || zombieCol === col - 1 || zombieCol === col + 1) {
-                this.damageZombie(zombie, damage);
-            }
-        });
-    };
-    Game.prototype.checkMinas = function () {
-    const now = Date.now();
-    for (let r = 0; r < this.rows; r++) {
-        for (let c = 0; c < this.cols; c++) {
-            const mina = this.plants[r][c];
-            if (!mina || mina.type !== 'mina' || mina.exploded) continue;
-
-            if (!mina.armed) {
-                if (now >= mina.armTime) {
-                    mina.armed = true;
-                    mina.element.src = IMAGES.mina_armed;
-                    mina.element.classList.remove('mina-sleep');
-                    mina.element.classList.add('mina-armed');
-                }
-                continue;
-            }
-
-            for (const zombie of this.zombies) {
-                if (!zombie.alive || zombie.row !== r) continue;
-                const zombieCol = Math.floor(zombie.x / this.cellWidth);
-                if (zombieCol === c) {
-                    this.explodeMina(r, c, mina);
-                    break;
-                }
-            }
+        const cell = this.dom.lawn.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+        const explosion = document.createElement('img');
+        explosion.src = IMAGES.explosion;
+        explosion.className = 'explosion';
+        if (cell) {
+            explosion.style.left = '50%';
+            explosion.style.top = '50%';
+            cell.appendChild(explosion);
+            setTimeout(() => { if (explosion.parentNode) explosion.remove(); }, 800);
         }
-    }
-};
 
-    hitZombies(MINA_DAMAGE);
-    this.timeouts.push(setTimeout(() => {
-        if (!this.gameRunning) return;
-        hitZombies(MINA_DAMAGE_SECOND);
-    }, MINA_SECOND_HIT_DELAY));
+        this.audioManager.playSound('boom');
 
-    if (mina.element && mina.element.parentNode) mina.element.remove();
-    this.plants[row][col] = null;
-    if (cell) cell.classList.remove('occupied');
-};
+        const hitZombies = (damage) => {
+            this.zombies.slice().forEach(zombie => {
+                if (!zombie.alive || zombie.row !== row) return;
+                const zombieCol = Math.floor(zombie.x / this.cellWidth);
+                if (zombieCol === col || zombieCol === col - 1 || zombieCol === col + 1) {
+                    this.damageZombie(zombie, damage);
+                }
+            });
+        };
+
+        hitZombies(MINA_DAMAGE);
+        this.timeouts.push(setTimeout(() => {
+            if (!this.gameRunning) return;
+            hitZombies(MINA_DAMAGE_SECOND);
+        }, MINA_SECOND_HIT_DELAY));
+
+        if (mina.element && mina.element.parentNode) mina.element.remove();
+        this.plants[row][col] = null;
+        if (cell) cell.classList.remove('occupied');
+    };
+
+    Game.prototype.checkMinas = function () {
+        const now = Date.now();
+        for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+                const mina = this.plants[r][c];
+                if (!mina || mina.type !== 'mina' || mina.exploded) continue;
+
+                if (!mina.armed) {
+                    if (now >= mina.armTime) {
+                        mina.armed = true;
+                        mina.element.src = IMAGES.mina_armed;
+                        mina.element.classList.remove('mina-sleep');
+                        mina.element.classList.add('mina-armed');
+                    }
+                    continue;
+                }
 
                 for (const zombie of this.zombies) {
                     if (!zombie.alive || zombie.row !== r) continue;
