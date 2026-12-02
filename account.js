@@ -3,9 +3,10 @@
 
     const STORAGE_KEY = 'pvm_account_v1';
     const DEFAULT_NICK = 'Аноним';
-    const NICK_MAX = 18;
+    const NICK_MAX = 20;
 
     const DEFAULT_AVATARS = [
+        'avatar/9036.png',
         'avatar/avatar1.png',
         'avatar/avatar2.png',
         'avatar/avatar3.png',
@@ -134,7 +135,7 @@
                 box.innerHTML = `
                     <div class="account-avatar-wrap">
                         <img id="accountAvatar" class="account-avatar" alt="">
-                        <label class="account-avatar-edit" title="Сменить аватарку">o
+                        <label class="account-avatar-edit" title="Сменить аватарку">✎
                             <input type="file" id="accountAvatarInput" accept="image/*" style="display:none">
                         </label>
                     </div>
@@ -150,7 +151,7 @@
 
                 box.querySelector('#accountNick').addEventListener('click', () => {
                     const cur = this.data.nick;
-                    const val = prompt('Введи ник', cur);
+                    const val = prompt('Введи ник (до 20 символов):', cur);
                     if (val !== null) this.setNick(val);
                 });
                 box.querySelector('#accountAvatarInput').addEventListener('change', async (e) => {
