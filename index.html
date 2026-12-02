@@ -5,6 +5,247 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Plants vs Moderators</title>
     <style>
+        .account-widget {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+}
+.account-avatar-wrap { position: relative; }
+.account-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffd200;
+    background: #222;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.account-avatar-edit {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffd200;
+    color: #000;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid #000;
+    font-weight: 900;
+}
+.account-nick {
+    max-width: 110px;
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+    text-shadow: 0 2px 2px #000, 0 0 4px #000;
+    background: rgba(0,0,0,0.5);
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.account-coins {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0,0,0,0.55);
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: #ffd200;
+    font-weight: 900;
+    font-size: 14px;
+}
+.account-coins img { width: 18px; height: 18px; object-fit: contain; }
+
+.shop-btn {
+    width: 260px;
+    max-width: 70vw;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    display: block;
+    margin-top: -10px;
+}
+.shop-btn:hover { transform: scale(1.05); }
+.shop-btn:active { transform: scale(0.95); }
+
+.shop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.75);
+}
+.shop-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.6);
+    z-index: 0;
+}
+.shop-window {
+    position: relative;
+    z-index: 1;
+    width: 1100px;
+    max-width: 95vw;
+    height: 640px;
+    max-height: 92vh;
+    display: flex;
+    background: rgba(20,15,10,0.85);
+    border: 4px solid #3a1e0a;
+    border-radius: 12px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9);
+    overflow: hidden;
+}
+.shop-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffd200;
+    border: 3px solid #000;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+}
+.shop-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow: hidden;
+}
+.shop-title {
+    color: #ffd200;
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 0 2px 2px #000;
+    margin-bottom: 12px;
+    text-align: center;
+}
+.shop-shelf {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    overflow-y: auto;
+    padding: 6px;
+}
+.shop-card {
+    position: relative;
+    background: linear-gradient(135deg, #e9e0b5 0%, #cfc28b 50%, #a99a65 100%);
+    border: 3px solid #301a0c;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.shop-card.bought { filter: grayscale(0.5); }
+.shop-card-img {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.shop-card-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.shop-card-name { font-weight: 900; color: #21150b; }
+.shop-card-price {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 900;
+    color: #21150b;
+}
+.shop-card-price img { width: 18px; height: 18px; }
+.shop-card-discount {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: #d40000;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.shop-card-buy {
+    width: 100%;
+    padding: 6px;
+    font-weight: 900;
+    background: #8cd44a;
+    border: 2px solid #301a0c;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.shop-card-buy:disabled { background: #999; cursor: not-allowed; }
+.shop-note {
+    grid-column: 1 / -1;
+    color: #ffd200;
+    font-weight: 900;
+    text-align: center;
+    padding: 10px;
+}
+.shop-right {
+    width: 340px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 16px;
+    background: rgba(0,0,0,0.3);
+    position: relative;
+}
+.shop-speech {
+    background: #fff;
+    color: #000;
+    border: 3px solid #000;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 12px;
+    max-width: 100%;
+    text-align: center;
+    position: relative;
+}
+.shop-speech::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-top-color: #000;
+}
+.shop-zheka {
+    max-width: 100%;
+    max-height: 60%;
+    cursor: pointer;
+    object-fit: contain;
+}
         * {
             margin: 0;
             padding: 0;
