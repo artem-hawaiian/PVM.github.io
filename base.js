@@ -64,9 +64,11 @@
     const USHLEPOK_SHOOT_DAMAGE = 45;
     const USHLEPOK_RANGE_CELLS = 2;
     const EGG_KRUMI_CHANCE = 0.03;
-    const MINA_ARM_TIME = 15000;
-    const MINA_DAMAGE = 1800;
-    const MINA_HP = 300;
+    const MINA_ARM_TIME = 25000;
+    const MINA_DAMAGE = 900;
+    const MINA_DAMAGE_SECOND = 900;
+    const MINA_SECOND_HIT_DELAY = 500;
+    const MINA_HP = 300;;
     const ALL_PLANT_TYPES = ['sunflower', 'peashooter', 'egg', 'ushlepok', 'mina'];
 
     class AudioManager {
