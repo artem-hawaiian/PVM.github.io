@@ -339,6 +339,34 @@ Game.prototype.explodeMina = function (row, col, mina) {
             }
         });
     };
+    Game.prototype.checkMinas = function () {
+    const now = Date.now();
+    for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+            const mina = this.plants[r][c];
+            if (!mina || mina.type !== 'mina' || mina.exploded) continue;
+
+            if (!mina.armed) {
+                if (now >= mina.armTime) {
+                    mina.armed = true;
+                    mina.element.src = IMAGES.mina_armed;
+                    mina.element.classList.remove('mina-sleep');
+                    mina.element.classList.add('mina-armed');
+                }
+                continue;
+            }
+
+            for (const zombie of this.zombies) {
+                if (!zombie.alive || zombie.row !== r) continue;
+                const zombieCol = Math.floor(zombie.x / this.cellWidth);
+                if (zombieCol === c) {
+                    this.explodeMina(r, c, mina);
+                    break;
+                }
+            }
+        }
+    }
+};
 
     hitZombies(MINA_DAMAGE);
     this.timeouts.push(setTimeout(() => {
