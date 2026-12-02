@@ -607,98 +607,97 @@
         }
 
         .account-widget {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            z-index: 1200;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            pointer-events: auto;
-        }
-        .account-avatar-wrap { position: relative; }
-        .account-avatar {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #ffd200;
-            background: #222;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-        }
-        .account-avatar-edit {
-            position: absolute;
-            right: -4px;
-            bottom: -4px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #ffd200;
-            color: #000;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            border: 2px solid #000;
-            font-weight: 900;
-        }
-        .account-nick {
-            max-width: 110px;
-            color: #fff;
-            font-weight: 900;
-            font-size: 14px;
-            text-align: center;
-            text-shadow: 0 2px 2px #000, 0 0 4px #000;
-            background: rgba(0,0,0,0.5);
-            padding: 2px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .account-coins {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(0,0,0,0.55);
-            padding: 2px 8px;
-            border-radius: 6px;
-            color: #ffd200;
-            font-weight: 900;
-            font-size: 14px;
-        }
-        .account-coins img { width: 18px; height: 18px; object-fit: contain; }
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    pointer-events: auto;
+}
+.account-avatar-wrap { position: relative; }
+.account-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 0;
+    object-fit: cover;
+    border: 3px solid #000;
+    background: #222;
+    display: block;
+}
+.account-avatar-edit {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid #000;
+    font-weight: 900;
+}
+.account-nick {
+    max-width: 120px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: left;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 1px dashed rgba(255,255,255,0.5);
+}
+.account-coins {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    padding: 0;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+}
+.account-coins img { width: 16px; height: 16px; object-fit: contain; }
 
-        .shop-btn {
-            width: 260px;
-            max-width: 70vw;
-            cursor: pointer;
-            transition: transform 0.15s ease;
-            display: block;
-            margin-top: -10px;
-        }
-        .shop-btn:hover { transform: scale(1.05); }
-        .shop-btn:active { transform: scale(0.95); }
+.shop-btn {
+    width: 180px;
+    max-width: 55vw;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    display: block;
+    margin-top: -20px;
+}
+.shop-btn:hover { transform: scale(1.05); }
+.shop-btn:active { transform: scale(0.95); }
 
-        .shop-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 2500;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0,0,0,0.75);
-        }
-        .shop-bg {
-            position: absolute;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            filter: brightness(0.6);
-            z-index: 0;
+.shop-card-price {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+}
+.shop-card-price img { width: 18px; height: 18px; }
+
+.shop-bg {
+    position: absolute;
+    inset: 0;
+    background: none;
+    filter: none;
+    z-index: 0;
+}
         }
         .shop-window {
             position: relative;
