@@ -629,6 +629,8 @@
     window.MINA_ARM_TIME = MINA_ARM_TIME;
     window.MINA_DAMAGE = MINA_DAMAGE;
     window.MINA_HP = MINA_HP;
+    window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
+    window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
     window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
 
     window.addEventListener('load', () => {
