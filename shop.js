@@ -16,7 +16,6 @@
     }
 
     let shopAudio = null;
-    let selectedId = null;
 
     function say(text) {
         const sp = document.getElementById('shopSpeech');
@@ -31,7 +30,6 @@
         if (menu) menu.classList.add('hidden');
 
         page.classList.add('open');
-        selectedId = null;
         renderShelf();
         updateCoins();
 
@@ -111,67 +109,39 @@
         if (!acc) return;
 
         shelf.innerHTML = '';
-
         const grid = document.createElement('div');
         grid.className = 'shop-grid';
-        const detail = document.createElement('div');
-        detail.className = 'shop-detail';
 
-        function renderDetail() {
-            const p = SHOP_PLANTS.find(x => x.id === selectedId);
-            if (!p) {
-                detail.innerHTML = '<div class="shop-detail-info"><div class="shop-detail-name">ВЫБЕРИ ТОВАР</div>' +
-                    '<div class="shop-detail-sub">Нажми на карточку, чтобы посмотреть цену</div></div>';
-                return;
-            }
+        SHOP_PLANTS.forEach(p => {
             const bought = isBought(acc, p);
             const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
             const poor = acc.coins < p.price;
             let label = 'КУПИТЬ';
-            let sub = 'Цена: ' + p.price + ' монет';
-            if (bought) { label = 'КУПЛЕНО'; sub = 'Уже в твоей коллекции'; }
-            else if (full) { label = 'ПОЛНО'; sub = 'Больше 20 растений купить нельзя'; }
-            else if (poor) { label = 'МАЛО МОНЕТ'; sub = 'Не хватает ' + (p.price - acc.coins) + ' монет'; }
+            if (bought) label = 'КУПЛЕНО';
+            else if (full) label = 'ПОЛНО';
+            else if (poor) label = 'МАЛО МОНЕТ';
 
-            detail.innerHTML = `
-                <img class="shop-detail-img" src="${p.img}" alt="">
-                <div class="shop-detail-info">
-                    <div class="shop-detail-name">${p.name}</div>
-                    <div class="shop-detail-sub">${sub}</div>
-                </div>
-                <button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>
-            `;
-            const btn = detail.querySelector('.shop-detail-buy');
-            btn.addEventListener('click', () => {
-                const slot = grid.querySelector('.shop-slot[data-id="' + p.id + '"]');
-                buy(acc, p, slot);
-            });
-        }
-
-        SHOP_PLANTS.forEach(p => {
-            const bought = isBought(acc, p);
-            const cant = !bought && acc.coins < p.price;
             const slot = document.createElement('div');
-            slot.className = 'shop-slot' + (bought ? ' bought' : '') + (cant ? ' cant' : '') +
-                (p.id === selectedId ? ' selected' : '');
+            slot.className = 'shop-slot' + (bought ? ' bought' : '') + (!bought && poor ? ' cant' : '');
             slot.dataset.id = p.id;
             slot.innerHTML = `
+                <div class="shop-slot-name">${p.name}</div>
                 <img class="shop-slot-img" src="${p.img}" alt="${p.name}">
                 ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
                 <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>
+                <button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>
             `;
             slot.addEventListener('click', () => {
-                selectedId = p.id;
-                grid.querySelectorAll('.shop-slot').forEach(s => s.classList.toggle('selected', s === slot));
-                renderDetail();
                 say(p.name.toUpperCase() + '! ' + (bought ? 'ЭТО У ТЕБЯ УЖЕ ЕСТЬ.' : 'ВСЕГО ЗА ' + p.price + '!'));
+            });
+            slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
+                e.stopPropagation();
+                buy(acc, p, slot);
             });
             grid.appendChild(slot);
         });
 
         shelf.appendChild(grid);
-        shelf.appendChild(detail);
-        renderDetail();
     }
 
     window.Shop = { open: openShop, close: closeShop, SHOP_PLANTS };
