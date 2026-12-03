@@ -2,10 +2,10 @@
     'use strict';
 
     const SHOP_PLANTS = [
-        { id: 'peashooter', name: 'Горохострел', img: 'goroxbank.webp', price: 25 },
-        { id: 'sunflower',  name: 'Подсолнух',   img: 'sunbank.webp',   price: 25 },
-        { id: 'ushlepok',   name: 'Ушлепок',     img: 'ushlepokbank.webp', price: 75 },
-        { id: 'egg',        name: 'Яйцо',        img: 'egg.webp',       price: 100 }
+        { id: 'peashooter', name: 'Горохострел', img: 'горох карточка.png', price: 25 },
+        { id: 'sunflower',  name: 'Подсолнух',   img: 'подсонух карточка.png',   price: 25 },
+        { id: 'ushlepok',   name: 'Ушлепок',     img: 'ушепак карточка.png', price: 75 },
+        { id: 'egg',        name: 'Яйцо',        img: 'яйцо карточка.png',       price: 100 }
     ];
 
     const MAX_PURCHASED = 20;
