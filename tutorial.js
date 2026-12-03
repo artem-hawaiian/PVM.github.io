@@ -4,7 +4,13 @@
     let tutState = 0;
 
     window.addEventListener('load', () => {
-        if (window.Account && window.Account.data.purchasedPlants.length > 1) {
+        setTimeout(initTutorial, 500);
+    });
+
+    function initTutorial() {
+        if (!window.Account) return;
+
+        if (window.Account.data.purchasedPlants.length > 1) {
             finishTutorial(true);
             return;
         }
@@ -17,8 +23,8 @@
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.add('open');
 
-        setTimeout(() => say('ХААЙ ПРИВВ НОВЫЙ ИГРОК!! =D'), 500);
-        setTimeout(() => say('В ЛЕВОМ ВЕРХНЕМ УГЛУ МОЖНО ИЗМЕНИТЬ СВОЕ ИМЯ, ТЫ ЖЕ НЕ ХОЧЕШЬ БЫТЬ АНОНИМОМ?'), 3500);
+        say('ХААЙ ПРИВВ НОВЫЙ ИГРОК!! =D');
+        setTimeout(() => say('В ЛЕВОМ ВЕРХНЕМ УГЛУ МОЖНО ИЗМЕНИТЬ СВОЕ ИМЯ, ТЫ ЖЕ НЕ ХОЧЕШЬ БЫТЬ АНОНИМОМ?'), 3000);
 
         const nickEl = document.getElementById('accountNick');
         if (nickEl) {
@@ -33,15 +39,15 @@
             });
             observer.observe(nickEl, { childList: true, characterData: true, subtree: true });
         }
-    });
+    }
 
     function say(text) {
         const sp = document.getElementById('tutorialSpeech');
         if (sp) sp.textContent = text;
     }
 
-    const originalOpenShop = window.Shop ? window.Shop.open : null;
     if (window.Shop) {
+        const originalOpenShop = window.Shop.open;
         window.Shop.open = function() {
             if (tutState === 1) {
                 if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
@@ -50,18 +56,16 @@
                 }
                 say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
                 setTimeout(() => {
-                    if (originalOpenShop) originalOpenShop();
-                }, 2000);
+                    originalOpenShop();
+                }, 2500);
             } else {
-                if (originalOpenShop) originalOpenShop();
+                originalOpenShop();
             }
         };
-    }
 
-    const originalCloseShop = window.Shop ? window.Shop.close : null;
-    if (window.Shop) {
+        const originalCloseShop = window.Shop.close;
         window.Shop.close = function() {
-            if (originalCloseShop) originalCloseShop();
+            originalCloseShop();
             if (tutState === 1) {
                 tutState = 3;
                 finishTutorial(false);
