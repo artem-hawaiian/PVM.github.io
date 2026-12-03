@@ -194,7 +194,7 @@
             outline: none;
             background: transparent;
             padding: 0;
-            display: block;
+            display: none;
         }
         .start-btn:hover {
             transform: scale(1.05);
@@ -675,7 +675,7 @@
             max-width: 55vw;
             cursor: pointer;
             transition: transform 0.15s ease;
-            display: block;
+            display: none;
             margin-top: -20px;
             position: relative;
             z-index: 5;
@@ -703,7 +703,7 @@
             z-index: 2;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             padding: 10px 16px;
             background: #ffffff;
             border-bottom: 3px solid #0d1528;
@@ -718,11 +718,6 @@
             cursor: pointer;
             color: #0d1528;
         }
-        .shop-page-title {
-            color: #0d1528;
-            font-size: 26px;
-            font-weight: 900;
-        }
         .shop-page-coins {
             display: flex;
             align-items: center;
@@ -730,6 +725,7 @@
             color: #0d1528;
             font-weight: 900;
             font-size: 18px;
+            margin-left: 20px;
         }
         .shop-page-coins img { width: 24px; height: 24px; object-fit: contain; }
         .shop-page-body {
@@ -892,6 +888,49 @@
             object-position: bottom right;
             image-rendering: pixelated;
         }
+
+        .tutorial-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1400;
+            display: none;
+            pointer-events: none;
+        }
+        .tutorial-overlay.open {
+            display: block;
+        }
+        .tutorial-zheka {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            width: 400px;
+            height: 500px;
+            object-fit: contain;
+            object-position: bottom right;
+        }
+        .tutorial-speech {
+            position: absolute;
+            right: 380px;
+            bottom: 300px;
+            width: 400px;
+            background: #ffffff;
+            color: #000;
+            border: 3px solid #0d1528;
+            border-radius: 12px;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 18px;
+            text-align: center;
+            position: relative;
+        }
+        .tutorial-speech::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            right: 40px;
+            border: 8px solid transparent;
+            border-top-color: #0d1528;
+        }
     </style>
 </head>
 <body>
@@ -919,11 +958,15 @@
             </div>
         </div>
 
+        <div class="tutorial-overlay" id="tutorialOverlay">
+            <img class="tutorial-zheka" src="10317.gif" alt="Жека">
+            <div class="tutorial-speech" id="tutorialSpeech"></div>
+        </div>
+
         <div class="shop-page" id="shopPage">
             <div class="shop-page-bg"></div>
             <div class="shop-page-header">
                 <button class="shop-page-back" id="shopBackBtn">← НАЗАД</button>
-                <div class="shop-page-title">МАГАЗИН</div>
                 <div class="shop-page-coins">
                     <img src="gifmoney.png" alt="">
                     <span id="shopCoins">0</span>
@@ -988,6 +1031,7 @@
     <script src="account.js"></script>
     <script src="tickets.js"></script>
     <script src="shop.js"></script>
+    <script src="tutorial.js"></script>
 
     <script>
     (function() {
