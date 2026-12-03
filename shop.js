@@ -2,10 +2,10 @@
     'use strict';
 
     const SHOP_PLANTS = [
-        { id: 'peashooter', name: 'Горохострел', img: 'горох карточка.png', price: 25 },
-        { id: 'sunflower',  name: 'Подсолнух',   img: 'подсонух карточка.png',   price: 25 },
-        { id: 'ushlepok',   name: 'Ушлепок',     img: 'ушепак карточка.png', price: 75 },
-        { id: 'egg',        name: 'Яйцо',        img: 'яйцо карточка.png',       price: 100 }
+        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: 25 },
+        { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
+        { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
+        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 }
     ];
 
     const MAX_PURCHASED = 20;
@@ -40,7 +40,7 @@
             shopAudio.play().catch(() => {});
         } catch (e) {}
 
-        say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТ!');
+        say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
 
         const zheka = document.getElementById('shopZheka');
         if (zheka && !zheka.dataset.bound) {
