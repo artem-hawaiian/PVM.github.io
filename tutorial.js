@@ -39,38 +39,41 @@
             });
             observer.observe(nickEl, { childList: true, characterData: true, subtree: true });
         }
+
+        if (shopBtn) {
+            shopBtn.addEventListener('click', (e) => {
+                if (tutState === 1) {
+                    if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
+                        window.Account.data.purchasedPlants.push('peashooter');
+                        window.Account.emit();
+                    }
+                    say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
+                    e.stopImmediatePropagation();
+                    setTimeout(() => {
+                        if (window.Shop) window.Shop.open();
+                    }, 2500);
+                }
+            }, true);
+        }
+
+        const backBtn = document.getElementById('shopBackBtn');
+        if (backBtn) {
+            backBtn.addEventListener('click', (e) => {
+                if (tutState === 1) {
+                    tutState = 3;
+                    e.stopImmediatePropagation();
+                    setTimeout(() => {
+                        if (window.Shop) window.Shop.close();
+                        finishTutorial(false);
+                    }, 100);
+                }
+            }, true);
+        }
     }
 
     function say(text) {
         const sp = document.getElementById('tutorialSpeech');
         if (sp) sp.textContent = text;
-    }
-
-    if (window.Shop) {
-        const originalOpenShop = window.Shop.open;
-        window.Shop.open = function() {
-            if (tutState === 1) {
-                if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
-                    window.Account.data.purchasedPlants.push('peashooter');
-                    window.Account.emit();
-                }
-                say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
-                setTimeout(() => {
-                    originalOpenShop();
-                }, 2500);
-            } else {
-                originalOpenShop();
-            }
-        };
-
-        const originalCloseShop = window.Shop.close;
-        window.Shop.close = function() {
-            originalCloseShop();
-            if (tutState === 1) {
-                tutState = 3;
-                finishTutorial(false);
-            }
-        };
     }
 
     function finishTutorial(skip) {
