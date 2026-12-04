@@ -97,14 +97,16 @@
         }
         toggleMusic() {
             this.musicEnabled = !this.musicEnabled;
-
-            const menuOverlay = document.getElementById('menuOverlay');
-            const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
-
             if (!this.musicEnabled) {
                 this.menuMusic.pause();
                 this.backgroundMusic.pause();
             } else {
+                const menuOverlay = document.getElementById('menuOverlay');
+                const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
+                const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
+                if (shopOpen) {
+                    return this.musicEnabled;
+                }
                 if (inMenu) {
                     this.playMenuMusic();
                 } else {
@@ -116,8 +118,10 @@
         playMenuMusic() {
             if (!this.musicEnabled) return;
             this.backgroundMusic.pause();
-            this.menuMusic.currentTime = 0;
-            this.menuMusic.play().catch(() => {});
+            if (this.menuMusic.paused) {
+                this.menuMusic.currentTime = 0;
+                this.menuMusic.play().catch(() => {});
+            }
         }
         stopMenuMusic() {
             this.menuMusic.pause();
@@ -126,8 +130,10 @@
         playBackground() {
             if (!this.musicEnabled) return;
             this.menuMusic.pause();
-            this.backgroundMusic.currentTime = 0;
-            this.backgroundMusic.play().catch(() => {});
+            if (this.backgroundMusic.paused) {
+                this.backgroundMusic.currentTime = 0;
+                this.backgroundMusic.play().catch(() => {});
+            }
         }
         stopBackground() {
             this.backgroundMusic.pause();
@@ -323,6 +329,7 @@
         setupMusicToggle() {
             const toggleBtn = this.dom.musicToggle;
             const icon = this.dom.musicIcon;
+            icon.src = this.audioManager.musicEnabled ? 'yes.png' : 'no.png';
             toggleBtn.addEventListener('click', () => {
                 const enabled = this.audioManager.toggleMusic();
                 icon.src = enabled ? 'yes.png' : 'no.png';
@@ -362,14 +369,13 @@
                 this.audioManager.stopMenuMusic();
                 menu.classList.add('hidden');
                 this.startGame();
-                this.audioManager.playBackground();
+                if (this.audioManager.musicEnabled) this.audioManager.playBackground();
             }, { once: true });
 
             const shopBtn = document.getElementById('shopBtn');
             if (shopBtn) {
                 shopBtn.addEventListener('click', () => {
                     if (window.Shop) window.Shop.open();
-                    else console.warn('Shop не загружен');
                 });
             }
         }
