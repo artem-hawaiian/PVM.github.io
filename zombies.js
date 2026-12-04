@@ -78,6 +78,7 @@
                 zombie.x -= zombie.speed;
                 zombie.element.style.left = `${zombie.x}px`;
             }
+            
             if (zombie.x < 60) {
                 this.activateMower(zombie.row);
                 zombie.alive = false;
@@ -85,6 +86,12 @@
                 const index = this.zombies.indexOf(zombie);
                 if (index > -1) this.zombies.splice(index, 1);
                 clearInterval(interval);
+                
+                // Проверка на конец игры, если газонокосилка уже использована
+                const mower = this.mowers.find(m => m.row === zombie.row);
+                if (mower && mower.used) {
+                    this.gameOver();
+                }
             }
         }, 50);
         this.intervals.push(interval);
@@ -169,8 +176,11 @@
 
     Game.prototype.activateMower = function (row) {
         const mower = this.mowers.find(m => m.row === row);
-        if (!mower || mower.active) return;
+        if (!mower || mower.active || mower.used) return;
+        
         mower.active = true;
+        mower.used = true; // Помечаем как использованную
+        
         let x = -15;
         const interval = setInterval(() => {
             if (!this.gameRunning) { clearInterval(interval); return; }
@@ -186,8 +196,7 @@
             });
             if (x > 1300) {
                 clearInterval(interval);
-                mower.active = false;
-                mower.element.style.left = '-15px';
+                mower.element.remove(); // Удаляем газонокосилку с экрана
             }
         }, 50);
         this.intervals.push(interval);
