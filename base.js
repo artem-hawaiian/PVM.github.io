@@ -97,7 +97,7 @@
         }
         toggleMusic() {
             this.musicEnabled = !this.musicEnabled;
-            
+
             const menuOverlay = document.getElementById('menuOverlay');
             const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
 
@@ -228,7 +228,7 @@
             const urls = [
                 ...Object.values(IMAGES).filter(u => !u.startsWith('http')),
                 ...Object.values(AUDIO_FILES),
-                'menu.mp3', 'yes.png', 'no.png', 'дщд.webp', 'играть.png', 'фон1.png', 'three.png',
+                'menu.mp3', 'yes.png', 'no.png', 'ддщ.webp', 'играть.png', 'фон1.png', 'three.png',
                 'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
                 'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
@@ -388,18 +388,18 @@
             const bank = this.dom.seedBank;
             bank.innerHTML = '';
             if (!window.Account) return;
-            
+
             const purchased = window.Account.data.purchasedPlants;
             const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
-            
+
             plantTypes.forEach(type => {
                 if (!purchased.includes(type)) return;
-                
+
                 const seed = document.createElement('div');
                 seed.className = 'seed';
                 seed.id = 'seed' + type.charAt(0).toUpperCase() + type.slice(1);
                 seed.dataset.plantType = type;
-                
+
                 let imgSrc = '';
                 let cost = 0;
                 if (type === 'peashooter') { imgSrc = 'goroxbank.webp'; cost = 100; }
@@ -407,17 +407,17 @@
                 if (type === 'ushlepok') { imgSrc = 'ushlepokbank.webp'; cost = 150; }
                 if (type === 'egg') { imgSrc = 'egg.webp'; cost = 50; }
                 if (type === 'mina') { imgSrc = 'mina.webp'; cost = 25; }
-                
+
                 seed.innerHTML = `
                     <div class="seed-image"><img src="${imgSrc}" alt="${type}"></div>
                     <span class="cost">${cost}</span>
                     <div class="seed-cooldown" id="cooldown${type.charAt(0).toUpperCase() + type.slice(1)}"></div>
                 `;
-                
+
                 seed.addEventListener('click', () => this.togglePlantSelection(type));
                 bank.appendChild(seed);
             });
-            
+
             this.dom.seeds = {};
             this.dom.cooldowns = {};
             plantTypes.forEach(type => {
@@ -643,84 +643,5 @@
             this.timeouts.forEach(clearTimeout);
             this.audioManager.stopBackground();
             this.audioManager.playSound('gameover');
-            
-            const go = document.getElementById('gameOverScreen');
-            if (go) go.classList.remove('hidden');
-        }
 
-        startGame() {
-            this.gameRunning = true;
-            this.gameStartTime = Date.now();
-            this.roundElapsed = 0;
-
-            this.dom.progressContainer.style.display = 'block';
-            this.updateProgressBar();
-
-            const roundInterval = setInterval(() => {
-                if (!this.gameRunning) return;
-                this.roundElapsed += 1000;
-                this.updateProgressBar();
-                if (this.roundElapsed >= ROUND_TIME) {
-                    this.waveNumber++;
-                    this.roundElapsed = 0;
-                }
-            }, 1000);
-            this.intervals.push(roundInterval);
-
-            const zombieInterval = setInterval(() => {
-                if (this.gameRunning) {
-                    this.spawnZombie();
-                    if (this.zombieCounter % 10 === 0) this.waveNumber++;
-                }
-            }, 8000);
-            this.intervals.push(zombieInterval);
-
-            const firstZombieTimeout = setTimeout(() => { if (this.gameRunning) this.spawnZombie(); }, 5000);
-            this.timeouts.push(firstZombieTimeout);
-
-            const sunInterval = setInterval(() => { if (this.gameRunning) this.spawnSun(); }, 5000);
-            this.intervals.push(sunInterval);
-
-            const gameLoop = setInterval(() => {
-                if (!this.gameRunning) return;
-                this.checkPeashooters();
-                this.checkSunflowers();
-                this.checkUshlepoks();
-                this.checkMinas();
-                this.updateCooldownVisuals();
-            }, 100);
-            this.intervals.push(gameLoop);
-        }
-
-        updateProgressBar() {
-            if (!this.dom.progressBar || !this.dom.progressHead) return;
-            const pct = Math.min(100, (this.roundElapsed / ROUND_TIME) * 100);
-            this.dom.progressBar.style.width = pct + '%';
-            this.dom.progressHead.style.right = (100 - pct) + '%';
-        }
-    }
-
-    window.AudioManager = AudioManager;
-    window.Game = Game;
-    window.IMAGES = IMAGES;
-    window.AUDIO_FILES = AUDIO_FILES;
-    window.PLANT_COOLDOWNS = PLANT_COOLDOWNS;
-    window.CONE_HP = CONE_HP;
-    window.ZOMBIE_HP = ZOMBIE_HP;
-    window.USHLEPOK_CHEW_TIME = USHLEPOK_CHEW_TIME;
-    window.USHLEPOK_BITE_TIME = USHLEPOK_BITE_TIME;
-    window.USHLEPOK_SHOOT_DELAY = USHLEPOK_SHOOT_DELAY;
-    window.USHLEPOK_SHOOT_DAMAGE = USHLEPOK_SHOOT_DAMAGE;
-    window.USHLEPOK_RANGE_CELLS = USHLEPOK_RANGE_CELLS;
-    window.EGG_KRUMI_CHANCE = EGG_KRUMI_CHANCE;
-    window.MINA_ARM_TIME = MINA_ARM_TIME;
-    window.MINA_DAMAGE = MINA_DAMAGE;
-    window.MINA_HP = MINA_HP;
-    window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
-    window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
-    window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
-
-    window.addEventListener('load', () => {
-        window.__game = new window.Game();
-    });
-})();
+            const go = document.getElementById
