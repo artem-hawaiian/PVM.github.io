@@ -1,220 +1,85 @@
 (function () {
     'use strict';
 
-    const Game = window.Game;
-    const IMAGES = window.IMAGES;
-    const CONE_HP = window.CONE_HP;
-    const ZOMBIE_HP = window.ZOMBIE_HP;
+    const DROP_TABLE = [
+        { type: 'common',  chance: 0.30, tickets: 10, img: 'gifmoney.png' },
+        { type: 'gold',    chance: 0.10, tickets: 25, img: 'gifmoney.png' },
+        { type: 'diamond', chance: 0.01, tickets: 49, img: 'gifmoney.png' }
+    ];
 
-    Game.prototype.spawnZombie = function () {
-        if (!this.gameRunning) return;
+    function rollDrop() {
+        const r = Math.random();
+        let acc = 0;
+        for (const d of DROP_TABLE) {
+            acc += d.chance;
+            if (r < acc) return d;
+        }
+        return null;
+    }
 
-        const row = Math.floor(Math.random() * this.rows);
-        const isCone = Math.random() < 0.35;
-        const zombie = document.createElement('img');
-        zombie.src = isCone ? IMAGES.cone_zombie : IMAGES.zombie;
-        zombie.className = 'zombie';
+    function onZombieKilled(row, zombieX) {
+        if (window.Account) window.Account.addKill();
+        
+        const drop = rollDrop();
+        if (!drop) return null;
+
+        const game = window.__game;
+        if (!game) return null;
+
+        const ticketImg = document.createElement('img');
+        ticketImg.src = drop.img;
+        ticketImg.className = 'sun';
+        ticketImg.style.width = '40px';
+        ticketImg.style.height = '40px';
+        ticketImg.style.zIndex = '15';
+        
+        const startX = zombieX + 10;
+        let startY = 50;
+        
+        ticketImg.style.left = `${startX}px`;
+        ticketImg.style.top = `${startY}px`;
+        
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
-        const rowWidth = rowElement.getBoundingClientRect().width;
-
-        zombie.style.left = `${rowWidth + (this.cellWidth * 2)}px`;
-        zombie.style.top = `${this.cellHeight / 2 - 57}px`;
-        rowElement.appendChild(zombie);
-
-        const zombieObj = {
-            id: Date.now() + Math.random(),
-            row,
-            x: rowWidth + (this.cellWidth * 2),
-            hp: isCone ? CONE_HP : ZOMBIE_HP,
-            maxHp: isCone ? CONE_HP : ZOMBIE_HP,
-            hasCone: isCone,
-            element: zombie,
-            alive: true,
-            speed: 0.7,
-            eating: false,
-            damageInterval: null,
-            eatingPlantCol: -1,
-            hasEntered: false
-        };
-        this.zombies.push(zombieObj);
-        this.moveZombie(zombieObj);
-    };
-
-    Game.prototype.onConeDestroyed = function (zombie) {
-        zombie.hasCone = false;
-        const baseSrc = zombie.eating ? IMAGES.zombie_eat : IMAGES.zombie;
-        zombie.element.src = baseSrc;
-    };
-
-    Game.prototype.moveZombie = function (zombie) {
-        if (!zombie.alive || !this.gameRunning) return;
-        const interval = setInterval(() => {
-            if (!zombie.alive || !this.gameRunning) { clearInterval(interval); return; }
-
-            if (!zombie.hasEntered) {
-                const rightCol = this.cols - 1;
-                const enterX = rightCol * this.cellWidth;
-                if (zombie.x <= enterX + this.cellWidth) {
-                    zombie.hasEntered = true;
-                    
-                    if (!this.firstZombieEntered) {
-                        this.firstZombieEntered = true;
-                        this.audioManager.playSound('zombie');
-                    }
-                }
-            }
-
-            let hasPlant = false;
-            for (let c = 0; c < this.cols; c++) {
-                if (this.plants[zombie.row][c]) {
-                    const plantX = c * this.cellWidth;
-                    const zombieHitbox = { left: zombie.x, right: zombie.x + 90, top: 20, bottom: 95 };
-                    if (zombieHitbox.right > plantX && zombieHitbox.left < plantX + this.cellWidth) {
-                        hasPlant = true;
-                        if (!zombie.eating) {
-                            zombie.eating = true;
-                            zombie.eatingPlantCol = c;
-                            if (zombie.hasCone) {
-                                zombie.element.src = IMAGES.cone_zombie_eat;
-                            } else {
-                                zombie.element.src = IMAGES.zombie_eat;
-                            }
-                            this.startEating(zombie, c);
-                        }
-                        break;
-                    }
-                }
-            }
-
-            if (!hasPlant) {
-                if (zombie.eating) {
-                    zombie.eating = false;
-                    zombie.eatingPlantCol = -1;
-                    if (zombie.damageInterval) clearInterval(zombie.damageInterval);
-                    zombie.element.src = zombie.hasCone ? IMAGES.cone_zombie : IMAGES.zombie;
-                }
-                zombie.x -= zombie.speed;
-                zombie.element.style.left = `${zombie.x}px`;
-            }
-
-            if (zombie.x < 0) {
-                const mower = this.mowers.find(m => m.row === zombie.row && !m.used);
-                if (mower) {
-                    this.activateMower(zombie.row);
-                } else if (zombie.x < -this.cellWidth) {
-                    this.gameOver();
-                    clearInterval(interval);
-                    return;
-                }
-            }
-        }, 50);
-        this.intervals.push(interval);
-    };
-
-    Game.prototype.startEating = function (zombie, plantCol) {
-        if (zombie.damageInterval) clearInterval(zombie.damageInterval);
-        zombie.damageInterval = setInterval(() => {
-            if (!zombie.alive || !this.gameRunning) { clearInterval(zombie.damageInterval); return; }
-            const plant = this.plants[zombie.row][plantCol];
-            if (plant) {
-                this.audioManager.playChomp();
-                let damage = 25;
-                if (plant.type === 'egg') damage = 50;
-                if (plant.type === 'mina') damage = 25;
-                plant.hp -= damage;
-                if (plant.type === 'egg') {
-                    this.updateEggPhase(plant, zombie.row, plantCol);
-                    this.spawnParticle(zombie.row, plantCol);
-                } else {
-                    this.flashElement(plant.element, 'flash-white', 300);
-                }
-                if (plant.type === 'mina' && plant.armed) {
-                    this.explodeMina(zombie.row, plantCol, plant);
-                    zombie.eating = false;
-                    zombie.eatingPlantCol = -1;
-                    clearInterval(zombie.damageInterval);
-                    zombie.element.src = zombie.hasCone ? IMAGES.cone_zombie : IMAGES.zombie;
-                    return;
-                }
-                if (plant.hp <= 0) {
-                    if (plant.type === 'egg') {
-                        this.updateEggPhase(plant, zombie.row, plantCol);
-                        setTimeout(() => {
-                            if (plant.element.parentNode) plant.element.remove();
-                            this.plants[zombie.row][plantCol] = null;
-                            const cell = document.querySelector(`.cell[data-row="${zombie.row}"][data-col="${plantCol}"]`);
-                            if (cell) cell.classList.remove('occupied');
-                        }, 500);
-                    } else {
-                        plant.element.remove();
-                        this.plants[zombie.row][plantCol] = null;
-                        const cell = document.querySelector(`.cell[data-row="${zombie.row}"][data-col="${plantCol}"]`);
-                        if (cell) cell.classList.remove('occupied');
-                    }
-                    zombie.eating = false;
-                    zombie.eatingPlantCol = -1;
-                    clearInterval(zombie.damageInterval);
-                    zombie.element.src = zombie.hasCone ? IMAGES.cone_zombie : IMAGES.zombie;
-                }
-            } else {
-                zombie.eating = false;
-                zombie.eatingPlantCol = -1;
-                clearInterval(zombie.damageInterval);
-                zombie.element.src = zombie.hasCone ? IMAGES.cone_zombie : IMAGES.zombie;
-            }
-        }, 1000);
-        this.intervals.push(zombie.damageInterval);
-    };
-
-    Game.prototype.damageZombie = function (zombie, amount) {
-        if (!zombie.alive) return;
-        if (zombie.hasCone) {
-            zombie.hp -= amount;
-            if (zombie.hp <= ZOMBIE_HP) {
-                zombie.hasCone = false;
-                zombie.hp = ZOMBIE_HP;
-                this.onConeDestroyed(zombie);
-            }
+        if (rowElement) {
+            rowElement.appendChild(ticketImg);
         } else {
-            zombie.hp -= amount;
+            return null;
         }
-        if (zombie.hp <= 0) {
-            zombie.alive = false;
-            if (zombie.damageInterval) clearInterval(zombie.damageInterval);
-            zombie.element.remove();
-            const idx = this.zombies.indexOf(zombie);
-            if (idx > -1) this.zombies.splice(idx, 1);
-            if (window.Tickets) window.Tickets.onZombieKilled();
-            this.killedZombies++;
-            this.updateProgressBar();
-        }
-    };
 
-    Game.prototype.activateMower = function (row) {
-        const mower = this.mowers.find(m => m.row === row);
-        if (!mower || mower.active || mower.used) return;
+        let isCollected = false;
+        
+        ticketImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isCollected) return;
+            isCollected = true;
+            
+            if (window.Account) window.Account.addCoins(drop.tickets);
+            if (game.audioManager) game.audioManager.playSound('coin');
+            
+            ticketImg.remove();
+            if (window.Account) window.Account.emit();
+        });
 
-        mower.active = true;
-        mower.used = true;
-
-        let x = -15;
-        const interval = setInterval(() => {
-            if (!this.gameRunning) { clearInterval(interval); return; }
-            x += 10;
-            mower.element.style.left = `${x}px`;
-            this.zombies.forEach(zombie => {
-                if (zombie.row === row && zombie.alive) {
-                    if (Math.abs(x - zombie.x) < 40) {
-                        this.flashElement(zombie.element, 'flash-white', 300);
-                        this.damageZombie(zombie, 200);
+        let y = startY;
+        const fallInterval = setInterval(() => {
+            if (!game.gameRunning) { clearInterval(fallInterval); return; }
+            y += 3;
+            ticketImg.style.top = `${y}px`;
+            
+            const maxY = row * game.cellHeight + game.cellHeight - 40;
+            if (y >= maxY) {
+                clearInterval(fallInterval);
+                setTimeout(() => {
+                    if (!isCollected && ticketImg.parentNode) {
+                        ticketImg.classList.add('sun-fade-out');
+                        setTimeout(() => { if (ticketImg.parentNode) ticketImg.remove(); }, 500);
                     }
-                }
-            });
-            if (x > 1300) {
-                clearInterval(interval);
-                mower.element.remove();
+                }, 10000);
             }
-        }, 50);
-        this.intervals.push(interval);
-    };
+        }, 30);
+
+        return drop;
+    }
+
+    window.Tickets = { onZombieKilled, rollDrop, DROP_TABLE };
 })();
