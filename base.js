@@ -234,7 +234,7 @@
                 'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
                 'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
-                'г.png', 'п.png', 'у.png', 'я.png', 'loil.png', 'exit.png'
+                'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -669,19 +669,22 @@
             head.style.transform = 'translate(-50%, -50%) scale(1)';
             head.style.zIndex = '10000';
             head.style.cursor = 'pointer';
-            head.style.transition = 'all 1.5s ease-in-out';
+            head.style.transition = 'all 1s ease-in-out';
             head.style.width = '120px';
             head.style.height = 'auto';
             this.dom.gameContainer.appendChild(head);
 
+            const autoMenuTimeout = setTimeout(() => {
+                location.reload();
+            }, 4600);
+
             head.addEventListener('click', () => {
-                head.style.left = '50%';
-                head.style.top = '50%';
-                head.style.transform = 'translate(-50%, -50%) scale(2.5)';
+                clearTimeout(autoMenuTimeout);
+                head.style.transform = 'translate(-50%, -50%) scale(3)';
                 head.style.opacity = '0';
                 setTimeout(() => {
                     location.reload();
-                }, 1500);
+                }, 500);
             });
         }
 
