@@ -209,6 +209,7 @@
                 startBtn: document.getElementById('startBtn'),
                 pauseBtn: document.getElementById('pauseBtn'),
                 pauseMenu: document.getElementById('pauseMenu'),
+                resumeBtn: document.getElementById('resumeBtn'),
                 musicToggleBtn: document.getElementById('musicToggleBtn'),
                 musicToggleImg: document.getElementById('musicToggleImg'),
                 soundToggleBtn: document.getElementById('soundToggleBtn'),
@@ -353,6 +354,11 @@
                 this.isPaused = true;
                 this.audioManager.playSound('pause');
                 pMenu.classList.add('open');
+            });
+
+            this.dom.resumeBtn.addEventListener('click', () => {
+                pMenu.classList.remove('open');
+                this.isPaused = false;
             });
 
             pMenu.addEventListener('click', (e) => {
