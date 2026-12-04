@@ -14,28 +14,72 @@
             acc += d.chance;
             if (r < acc) return d;
         }
-        return DROP_TABLE[0];
+        return null;
     }
 
-    function onZombieKilled() {
+    function onZombieKilled(row, zombieX) {
         if (window.Account) window.Account.addKill();
-        const drop = rollDrop();
         
-        if (drop.chance > 0) {
-            if (window.__game && window.__game.audioManager) {
-                window.__game.audioManager.playSound('money');
-            }
+        const drop = rollDrop();
+        if (!drop) return null;
+
+        const game = window.__game;
+        if (!game) return null;
+
+        const ticketImg = document.createElement('img');
+        ticketImg.src = drop.img;
+        ticketImg.className = 'sun';
+        ticketImg.style.width = '40px';
+        ticketImg.style.height = '40px';
+        ticketImg.style.zIndex = '15';
+        
+        const startX = zombieX + 10;
+        let startY = 50;
+        
+        ticketImg.style.left = `${startX}px`;
+        ticketImg.style.top = `${startY}px`;
+        
+        const rowElement = document.querySelector(`.row[data-row="${row}"]`);
+        if (rowElement) {
+            rowElement.appendChild(ticketImg);
+        } else {
+            return null;
         }
 
-        if (window.Account) window.Account.addCoins(drop.tickets);
+        let isCollected = false;
+        
+        ticketImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isCollected) return;
+            isCollected = true;
+            
+            if (window.Account) window.Account.addCoins(drop.tickets);
+            if (game.audioManager) game.audioManager.playSound('coin');
+            
+            ticketImg.remove();
+            if (window.Account) window.Account.emit();
+        });
+
+        let y = startY;
+        const fallInterval = setInterval(() => {
+            if (!game.gameRunning) { clearInterval(fallInterval); return; }
+            y += 3;
+            ticketImg.style.top = `${y}px`;
+            
+            const maxY = row * game.cellHeight + game.cellHeight - 40;
+            if (y >= maxY) {
+                clearInterval(fallInterval);
+                setTimeout(() => {
+                    if (!isCollected && ticketImg.parentNode) {
+                        ticketImg.classList.add('sun-fade-out');
+                        setTimeout(() => { if (ticketImg.parentNode) ticketImg.remove(); }, 500);
+                    }
+                }, 10000);
+            }
+        }, 30);
+
         return drop;
     }
 
-    function collectTicket() {
-        if (window.__game && window.__game.audioManager) {
-            window.__game.audioManager.playSound('coin');
-        }
-    }
-
-    window.Tickets = { onZombieKilled, rollDrop, DROP_TABLE, collectTicket };
+    window.Tickets = { onZombieKilled, rollDrop, DROP_TABLE };
 })();
