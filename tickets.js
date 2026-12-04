@@ -20,9 +20,22 @@
     function onZombieKilled() {
         if (window.Account) window.Account.addKill();
         const drop = rollDrop();
+        
+        if (drop.chance > 0) {
+            if (window.__game && window.__game.audioManager) {
+                window.__game.audioManager.playSound('money');
+            }
+        }
+
         if (window.Account) window.Account.addCoins(drop.tickets);
         return drop;
     }
 
-    window.Tickets = { onZombieKilled, rollDrop, DROP_TABLE };
+    function collectTicket() {
+        if (window.__game && window.__game.audioManager) {
+            window.__game.audioManager.playSound('coin');
+        }
+    }
+
+    window.Tickets = { onZombieKilled, rollDrop, DROP_TABLE, collectTicket };
 })();
