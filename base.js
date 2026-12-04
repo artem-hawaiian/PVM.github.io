@@ -35,7 +35,8 @@
         krumi4: 'круми4.png',
         mina_sleep: 'mina sleep.webp',
         mina_armed: 'mina.webp',
-        explosion: 'boom123.gif'
+        explosion: 'boom123.gif',
+        loil: 'loil.png'
     };
 
     const AUDIO_FILES = {
@@ -71,6 +72,7 @@
     const MINA_SECOND_HIT_DELAY = 500;
     const MINA_HP = 300;
     const ALL_PLANT_TYPES = ['sunflower', 'peashooter', 'egg', 'ushlepok', 'mina'];
+    const ROUND_TIME = 120000;
 
     class AudioManager {
         constructor() {
@@ -171,6 +173,8 @@
             this.gameContainer = document.getElementById('gameContainer');
             this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
             this._scale = 1;
+            this.roundTimer = 0;
+            this.roundElapsed = 0;
 
             this.dom = {
                 ghostPlant: document.getElementById('ghostPlant'),
@@ -186,6 +190,9 @@
                 startBtn: document.getElementById('startBtn'),
                 musicToggle: document.getElementById('musicToggle'),
                 musicIcon: document.getElementById('musicIcon'),
+                progressContainer: document.getElementById('progressContainer'),
+                progressBar: document.getElementById('progressBar'),
+                progressHead: document.getElementById('progressHead'),
                 seeds: {
                     sunflower: document.getElementById('seedSunflower'),
                     peashooter: document.getElementById('seedPeashooter'),
@@ -235,7 +242,7 @@
                 'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
                 'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
-                'г.png', 'п.png', 'у.png', 'я.png'
+                'г.png', 'п.png', 'у.png', 'я.png', 'loil.png'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -587,6 +594,7 @@
         }
 
         gameOver() {
+            if (!this.gameRunning) return;
             this.gameRunning = false;
             this.intervals.forEach(clearInterval);
             this.timeouts.forEach(clearTimeout);
@@ -600,15 +608,31 @@
         startGame() {
             this.gameRunning = true;
             this.gameStartTime = Date.now();
+            this.roundElapsed = 0;
+
+            this.dom.progressContainer.style.display = 'block';
+            this.updateProgressBar();
+
+            const roundInterval = setInterval(() => {
+                if (!this.gameRunning) return;
+                this.roundElapsed += 1000;
+                this.updateProgressBar();
+                if (this.roundElapsed >= ROUND_TIME) {
+                    this.waveNumber++;
+                    this.roundElapsed = 0;
+                }
+            }, 1000);
+            this.intervals.push(roundInterval);
+
             const zombieInterval = setInterval(() => {
-                if (this.gameRunning && Date.now() - this.gameStartTime >= 20000) {
+                if (this.gameRunning) {
                     this.spawnZombie();
                     if (this.zombieCounter % 10 === 0) this.waveNumber++;
                 }
             }, 8000);
             this.intervals.push(zombieInterval);
 
-            const firstZombieTimeout = setTimeout(() => { if (this.gameRunning) this.spawnZombie(); }, 20000);
+            const firstZombieTimeout = setTimeout(() => { if (this.gameRunning) this.spawnZombie(); }, 5000);
             this.timeouts.push(firstZombieTimeout);
 
             const sunInterval = setInterval(() => { if (this.gameRunning) this.spawnSun(); }, 5000);
@@ -623,6 +647,13 @@
                 this.updateCooldownVisuals();
             }, 100);
             this.intervals.push(gameLoop);
+        }
+
+        updateProgressBar() {
+            if (!this.dom.progressBar || !this.dom.progressHead) return;
+            const pct = Math.min(100, (this.roundElapsed / ROUND_TIME) * 100);
+            this.dom.progressBar.style.width = pct + '%';
+            this.dom.progressHead.style.left = pct + '%';
         }
     }
 
