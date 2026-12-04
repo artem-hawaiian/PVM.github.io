@@ -2,7 +2,7 @@
     'use strict';
 
     const SHOP_PLANTS = [
-        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: 0, isTicket: true },
+        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: null },
         { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
         { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
         { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 },
@@ -73,6 +73,9 @@
         page.classList.remove('open');
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
 
+        const backBtn = document.getElementById('shopBackBtn');
+        if (backBtn) backBtn.style.display = 'none';
+
         const menu = document.getElementById('menuOverlay');
         if (menu && !window.__isTutorialShop) menu.classList.remove('hidden');
 
@@ -96,7 +99,20 @@
             say('БОЛЬШЕ 20 РАСТЕНИЙ НЕЛЬЗЯ!');
             return;
         }
-        if (!p.isTicket && acc.coins < p.price) {
+
+        if (p.price === null) {
+            acc.data.purchasedPlants.push(p.id);
+            acc.emit();
+            say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
+            if (window.__game) window.__game.renderSeedBank();
+            renderShelf();
+            
+            const backBtn = document.getElementById('shopBackBtn');
+            if (backBtn) backBtn.style.display = 'block';
+            return;
+        }
+
+        if (acc.coins < p.price) {
             say('МАЛО МОНЕТ! ПРИХОДИ, КОГДА РАЗБОГАТЕЕШЬ.');
             if (slotEl) {
                 slotEl.classList.remove('shake');
@@ -106,13 +122,7 @@
             return;
         }
         
-        if (p.isTicket) {
-            acc.data.purchasedPlants.push(p.id);
-            acc.emit();
-            say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
-            if (window.__game) window.__game.renderSeedBank();
-            renderShelf();
-        } else if (acc.spendCoins(p.price)) {
+        if (acc.spendCoins(p.price)) {
             acc.data.purchasedPlants.push(p.id);
             acc.emit();
             updateCoins();
@@ -135,7 +145,8 @@
         SHOP_PLANTS.forEach(p => {
             const bought = isBought(acc, p);
             const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
-            const poor = !p.isTicket && acc.coins < p.price;
+            const poor = p.price !== null && acc.coins < p.price;
+            
             let label = 'КУПИТЬ';
             if (bought) label = 'КУПЛЕНО';
             else if (full) label = 'ПОЛНО';
@@ -145,25 +156,41 @@
             slot.className = 'shop-slot' + (bought ? ' bought' : '') + (!bought && poor ? ' cant' : '');
             slot.dataset.id = p.id;
             
-            let priceHtml = `<img src="gifmoney.png" alt=""><span>${p.price}</span>`;
-            if (p.isTicket) {
-                priceHtml = `<img src="gifmoney.png" alt=""><span>ТИКЕТ</span>`;
+            let priceHtml = '';
+            if (p.price !== null) {
+                priceHtml = `<div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>`;
+            }
+
+            let buyBtnHtml = '';
+            if (p.price !== null) {
+                buyBtnHtml = `<button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>`;
             }
 
             slot.innerHTML = `
                 <div class="shop-slot-name">${p.name}</div>
                 <img class="shop-slot-img" src="${p.img}" alt="${p.name}">
                 ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
-                <div class="shop-slot-tag">${priceHtml}</div>
-                <button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>
+                ${priceHtml}
+                ${buyBtnHtml}
             `;
+            
             slot.addEventListener('click', () => {
-                say(p.name.toUpperCase() + '! ' + (bought ? 'ЭТО У ТЕБЯ УЖЕ ЕСТЬ.' : 'ЗАБИРАЙ!'));
+                if (bought) {
+                    say(p.name.toUpperCase() + '! ЭТО У ТЕБЯ УЖЕ ЕСТЬ.');
+                } else if (p.price === null) {
+                    buy(acc, p, slot);
+                } else {
+                    say(p.name.toUpperCase() + '! ВСЕГО ЗА ' + p.price + '!');
+                }
             });
-            slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
-                e.stopPropagation();
-                buy(acc, p, slot);
-            });
+
+            if (p.price !== null) {
+                slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    buy(acc, p, slot);
+                });
+            }
+
             grid.appendChild(slot);
         });
 
