@@ -46,7 +46,8 @@
         hit: 'plants-vs-zombies-hit.mp3',
         chomp: 'chomp.mp3',
         chomp2: 'chomp2.mp3',
-        boom: 'boom.mp3'
+        boom: 'boom.mp3',
+        gameover: 'gameover.mp3'
     };
 
     const PLANT_COOLDOWNS = {
@@ -94,12 +95,15 @@
         }
         toggleMusic() {
             this.musicEnabled = !this.musicEnabled;
+            
+            const menuOverlay = document.getElementById('menuOverlay');
+            const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
+
             if (!this.musicEnabled) {
                 this.menuMusic.pause();
                 this.backgroundMusic.pause();
             } else {
-                const menuOverlay = document.getElementById('menuOverlay');
-                if (menuOverlay && !menuOverlay.classList.contains('hidden')) {
+                if (inMenu) {
                     this.playMenuMusic();
                 } else {
                     this.playBackground();
@@ -109,6 +113,7 @@
         }
         playMenuMusic() {
             if (!this.musicEnabled) return;
+            this.backgroundMusic.pause();
             this.menuMusic.currentTime = 0;
             this.menuMusic.play().catch(() => {});
         }
@@ -118,6 +123,7 @@
         }
         playBackground() {
             if (!this.musicEnabled) return;
+            this.menuMusic.pause();
             this.backgroundMusic.currentTime = 0;
             this.backgroundMusic.play().catch(() => {});
         }
@@ -228,7 +234,8 @@
                 'menu.mp3', 'yes.png', 'no.png', 'дщд.webp', 'играть.png', 'фон1.png', 'three.png',
                 'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
-                'shop1 button.png', 'жека.gif', 'shop2.mp3'
+                'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
+                'г.png', 'п.png', 'у.png', 'я.png'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -352,8 +359,6 @@
                     if (window.Shop) window.Shop.open();
                     else console.warn('Shop не загружен');
                 });
-            } else {
-                console.warn('shopBtn не найден в DOM');
             }
         }
 
@@ -405,7 +410,7 @@
                 mower.className = 'mower';
                 mower.style.left = '-15px';
                 row.appendChild(mower);
-                this.mowers.push({ row: index, element: mower, active: false, x: -15 });
+                this.mowers.push({ row: index, element: mower, active: false, used: false, x: -15 });
             });
         }
 
@@ -447,23 +452,6 @@
                     this.dom.ghostPlant.style.display = 'none';
                 }
             });
-
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', () => this.adjustScale(), { passive: true });
-                window.visualViewport.addEventListener('scroll', () => this.adjustScale(), { passive: true });
-            }
-
-            document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-            document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-            document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
-            document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
-
-            let lastTouchEnd = 0;
-            document.addEventListener('touchend', (e) => {
-                const now = Date.now();
-                if (now - lastTouchEnd <= 300) e.preventDefault();
-                lastTouchEnd = now;
-            }, { passive: false });
         }
 
         getScale() { return this._scale || 1; }
@@ -596,6 +584,17 @@
             sunElement.remove();
             const index = this.suns.indexOf(sunElement);
             if (index > -1) this.suns.splice(index, 1);
+        }
+
+        gameOver() {
+            this.gameRunning = false;
+            this.intervals.forEach(clearInterval);
+            this.timeouts.forEach(clearTimeout);
+            this.audioManager.stopBackground();
+            this.audioManager.playSound('gameover');
+            
+            const go = document.getElementById('gameOverScreen');
+            if (go) go.classList.remove('hidden');
         }
 
         startGame() {
