@@ -4,9 +4,12 @@
     let tutState = 0;
 
     window.addEventListener('load', () => {
+        const splash = document.getElementById('splashScreen');
         const menu = document.getElementById('menuOverlay');
         const tryInit = () => {
-            if (menu && !menu.classList.contains('hidden')) {
+            const splashHidden = splash && splash.classList.contains('hidden');
+            const menuShown = menu && !menu.classList.contains('hidden');
+            if (splashHidden && menuShown) {
                 initTutorial();
             } else {
                 setTimeout(tryInit, 200);
@@ -57,6 +60,8 @@
                     }
                     say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
                     e.stopImmediatePropagation();
+                    const tut = document.getElementById('tutorialOverlay');
+                    if (tut) tut.classList.remove('open');
                     setTimeout(() => {
                         if (window.Shop) window.Shop.open();
                     }, 2500);
