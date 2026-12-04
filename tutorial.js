@@ -69,10 +69,11 @@
                 if (tut) tut.classList.remove('open');
                 if (shopBtn) shopBtn.style.display = 'none';
                 isInShop = true;
+                window.__isTutorialShop = true;
                 
                 setTimeout(() => {
                     if (window.Shop) window.Shop.open();
-                    updateShopText("ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ, ТЕПЕРЬ МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА");
+                    updateShopText("ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ. КУПИ ЕГО И МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА");
                 }, 100);
             }, true);
         }
@@ -81,14 +82,15 @@
         if (backBtn) {
             backBtn.addEventListener('click', (e) => {
                 if (isInShop) {
+                    if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
+                        e.stopImmediatePropagation();
+                        updateShopText("У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО");
+                        return;
+                    }
+                    
                     e.stopImmediatePropagation();
                     isInShop = false;
-                    
-                    if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
-                        window.Account.data.purchasedPlants.push('peashooter');
-                        window.Account.emit();
-                        if (window.__game) window.__game.renderSeedBank();
-                    }
+                    window.__isTutorialShop = false;
 
                     setTimeout(() => {
                         if (window.Shop) window.Shop.close();
@@ -134,7 +136,7 @@
         if (step === 1) return "ХАЙЙ, ПРИВЕТ НОВЫЙ ИГРОК";
         if (step === 2) return "СЛЕВА В ВЕРХНЕМ УГЛУ ТВОЙ ПРОФИЛЬ, МОЖЕШЬ ИЗМЕНИТЬ ИМЯ ИЛИ АВАТАРКУ";
         if (step === 3) return playerName.toUpperCase() + ", ИНТЕРЕСНО, НУ ТЕПЕРЬ ПОЙДЕМ В МАГАЗИН, ВОТ ТУТ ПОЯВИЛАСЬ КНОПКА";
-        if (step === 4) return "ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ, ТЕПЕРЬ МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА";
+        if (step === 4) return "ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ. КУПИ ЕГО И МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА";
         if (step === 5) return "ПОЯВИЛАСЬ КНОПКА СТАРТА, НАЖМИ НА НЕЕ ЧТО БЫ ПРИЙТИ НА ПОЛЕ";
         if (step === 6) return "У ТЕБЯ ЕСТЬ ГОРОХОСТРЕЛ ЗА 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ";
         return "";
@@ -160,4 +162,4 @@
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
     }
-})();o
+})();
