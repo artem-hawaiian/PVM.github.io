@@ -4,7 +4,15 @@
     let tutState = 0;
 
     window.addEventListener('load', () => {
-        setTimeout(initTutorial, 500);
+        const menu = document.getElementById('menuOverlay');
+        const tryInit = () => {
+            if (menu && !menu.classList.contains('hidden')) {
+                initTutorial();
+            } else {
+                setTimeout(tryInit, 200);
+            }
+        };
+        tryInit();
     });
 
     function initTutorial() {
@@ -33,7 +41,6 @@
                     tutState = 1;
                     const name = window.Account.nick;
                     say(name.toUpperCase() + ' КРАСИВОЕ ИМЯ, НО У ТЕБЯ НЕТ РАСТЕНИЙ, ПОЙДЕМ КО МНЕ В МАГАЗИН ДАМ ЧТО НИБУДЬ ДАРОМ');
-                    
                     if (shopBtn) shopBtn.style.display = 'block';
                 }
             });
@@ -46,6 +53,7 @@
                     if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
                         window.Account.data.purchasedPlants.push('peashooter');
                         window.Account.emit();
+                        if (window.__game) window.__game.renderSeedBank();
                     }
                     say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
                     e.stopImmediatePropagation();
@@ -79,12 +87,12 @@
     function finishTutorial(skip) {
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.remove('open');
-        
+
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
-        
+
         if (!skip) {
             if (tut) tut.classList.add('open');
             say('У ТЕБЯ ЕСТЬ ГОРОХСТРЕЛ, ОН СТОИТ 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ ЧТО БЫ ОБОРОЯТСЯ ОТ ЗОНДРЕ КВАСАКЕ');
