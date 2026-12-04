@@ -772,7 +772,7 @@
                 this.spawnTimeout = setTimeout(spawnNext, nextDelay);
             };
 
-            this.spawnTimeout = setTimeout(spawnNext, 200000);
+            this.spawnTimeout = setTimeout(spawnNext, 20000);
 
             const sunInterval = setInterval(() => { if (this.gameRunning && !this.isPaused) this.spawnSun(); }, 5000);
             this.intervals.push(sunInterval);
