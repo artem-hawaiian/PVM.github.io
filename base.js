@@ -50,7 +50,9 @@
         chomp2: 'chomp2.mp3',
         boom: 'boom.mp3',
         gameover: 'gameover.mp3',
-        win: 'win.mp3'
+        win: 'win.mp3',
+        pause: 'pause.mp3',
+        buy: 'buy.mp3'
     };
 
     const PLANT_COOLDOWNS = {
@@ -83,6 +85,7 @@
             this.backgroundMusic = null;
             this.menuMusic = null;
             this.musicEnabled = true;
+            this.soundsEnabled = true;
             this.initAudio();
         }
         initAudio() {
@@ -107,11 +110,19 @@
                 const menuOverlay = document.getElementById('menuOverlay');
                 const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
                 const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
-                if (shopOpen) return this.musicEnabled;
+                
+                const pauseMenu = document.getElementById('pauseMenu');
+                const isPaused = pauseMenu && pauseMenu.classList.contains('open');
+                
+                if (shopOpen || isPaused) return this.musicEnabled;
                 if (inMenu) this.playMenuMusic();
                 else this.playBackground();
             }
             return this.musicEnabled;
+        }
+        toggleSound() {
+            this.soundsEnabled = !this.soundsEnabled;
+            return this.soundsEnabled;
         }
         playMenuMusic() {
             if (!this.musicEnabled) return;
@@ -138,6 +149,7 @@
             this.backgroundMusic.currentTime = 0;
         }
         playSound(soundKey) {
+            if (!this.soundsEnabled) return;
             const sound = this.sounds[soundKey];
             if (sound) {
                 sound.currentTime = 0;
@@ -145,6 +157,7 @@
             }
         }
         playChomp() {
+            if (!this.soundsEnabled) return;
             const sounds = [this.sounds.chomp, this.sounds.chomp2];
             const randomSound = sounds[Math.floor(Math.random() * sounds.length)];
             if (randomSound) {
@@ -159,6 +172,7 @@
             this.sunCount = 150;
             this.selectedPlant = null;
             this.gameRunning = false;
+            this.isPaused = false;
             this.rows = 5;
             this.cols = 9;
             this.plants = [];
@@ -193,8 +207,13 @@
                 splashScreen: document.getElementById('splashScreen'),
                 menuOverlay: document.getElementById('menuOverlay'),
                 startBtn: document.getElementById('startBtn'),
-                musicToggle: document.getElementById('musicToggle'),
-                musicIcon: document.getElementById('musicIcon'),
+                pauseBtn: document.getElementById('pauseBtn'),
+                pauseMenu: document.getElementById('pauseMenu'),
+                musicToggleBtn: document.getElementById('musicToggleBtn'),
+                musicToggleImg: document.getElementById('musicToggleImg'),
+                soundToggleBtn: document.getElementById('soundToggleBtn'),
+                soundToggleImg: document.getElementById('soundToggleImg'),
+                resetProgressBtnPause: document.getElementById('resetProgressBtnPause'),
                 progressContainer: document.getElementById('progressContainer'),
                 progressBar: document.getElementById('progressBar'),
                 progressHead: document.getElementById('progressHead'),
@@ -234,7 +253,8 @@
                 'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
                 'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
-                'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png'
+                'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
+                'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -322,13 +342,42 @@
             setTimeout(() => { if (!completed) finish(); }, 35000);
         }
 
-        setupMusicToggle() {
-            const toggleBtn = this.dom.musicToggle;
-            const icon = this.dom.musicIcon;
-            icon.src = this.audioManager.musicEnabled ? 'yes.png' : 'no.png';
-            toggleBtn.addEventListener('click', () => {
+        setupPauseMenu() {
+            const pBtn = this.dom.pauseBtn;
+            const pMenu = this.dom.pauseMenu;
+            
+            if (!pBtn || !pMenu) return;
+
+            pBtn.addEventListener('click', () => {
+                if (this.isPaused) return;
+                this.isPaused = true;
+                this.audioManager.playSound('pause');
+                pMenu.classList.add('open');
+            });
+
+            pMenu.addEventListener('click', (e) => {
+                if (e.target === pMenu) {
+                    pMenu.classList.remove('open');
+                    this.isPaused = false;
+                }
+            });
+
+            this.dom.musicToggleBtn.addEventListener('click', () => {
                 const enabled = this.audioManager.toggleMusic();
-                icon.src = enabled ? 'yes.png' : 'no.png';
+                this.dom.musicToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+
+            this.dom.soundToggleBtn.addEventListener('click', () => {
+                const enabled = this.audioManager.toggleSound();
+                this.dom.soundToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+
+            this.dom.resetProgressBtnPause.addEventListener('click', () => {
+                const confirmed = confirm('Точно сбросить прогресс?');
+                if (confirmed) {
+                    localStorage.clear();
+                    location.reload();
+                }
             });
         }
 
@@ -381,7 +430,7 @@
             this.createMowers();
             this.bindEvents();
             this.updateSunDisplay();
-            this.setupMusicToggle();
+            this.setupPauseMenu();
             this.setupZoom();
             this.renderSeedBank();
         }
@@ -477,12 +526,13 @@
 
         bindEvents() {
             this.dom.lawn.addEventListener('click', (e) => {
+                if (this.isPaused) return;
                 const cell = e.target.closest('.cell');
                 if (cell) this.onCellClick(cell);
             });
 
             const moveGhost = (clientX, clientY) => {
-                if (this.selectedPlant && this.gameRunning) {
+                if (this.selectedPlant && this.gameRunning && !this.isPaused) {
                     const scale = this._scale || 1;
                     this.dom.ghostPlant.style.display = 'block';
                     this.dom.ghostPlant.style.left = (clientX / scale) + 'px';
@@ -529,7 +579,7 @@
         }
 
         togglePlantSelection(type) {
-            if (!this.gameRunning) return;
+            if (!this.gameRunning || this.isPaused) return;
             const cost = this.getPlantCost(type);
             if (this.sunCount < cost) return;
             if (this.isOnCooldown(type)) return;
@@ -566,7 +616,7 @@
         }
 
         onCellClick(cell) {
-            if (!this.gameRunning || !this.selectedPlant) return;
+            if (!this.gameRunning || !this.selectedPlant || this.isPaused) return;
             const row = parseInt(cell.dataset.row, 10);
             const col = parseInt(cell.dataset.col, 10);
             if (this.plants[row][col]) return;
@@ -596,7 +646,7 @@
         }
 
         spawnSun() {
-            if (!this.gameRunning) return;
+            if (!this.gameRunning || this.isPaused) return;
             const row = Math.floor(Math.random() * this.rows);
             const col = Math.floor(Math.random() * (this.cols - 1));
             const sun = document.createElement('img');
@@ -612,7 +662,7 @@
             this.suns.push(sun);
             let y = -50;
             const fallInterval = setInterval(() => {
-                if (!this.gameRunning) { clearInterval(fallInterval); return; }
+                if (!this.gameRunning || this.isPaused) { clearInterval(fallInterval); return; }
                 y += 3;
                 sun.style.top = `${y}px`;
                 if (y >= row * this.cellHeight + this.cellHeight / 2 - 20) {
@@ -629,7 +679,7 @@
         }
 
         collectSun(sunElement) {
-            if (!this.gameRunning || !sunElement.parentNode) return;
+            if (!this.gameRunning || !sunElement.parentNode || this.isPaused) return;
             this.sunCount += 25;
             this.updateSunDisplay();
             this.audioManager.playSound('sunPickup');
@@ -698,7 +748,12 @@
             this.updateProgressBar();
 
             const spawnNext = () => {
-                if (!this.gameRunning || this.spawnedZombies >= this.totalZombies) return;
+                if (!this.gameRunning || this.isPaused || this.spawnedZombies >= this.totalZombies) {
+                    if (this.spawnedZombies < this.totalZombies) {
+                        this.spawnTimeout = setTimeout(spawnNext, 1000);
+                    }
+                    return;
+                }
                 
                 this.spawnZombie();
                 this.spawnedZombies++;
@@ -709,11 +764,11 @@
 
             this.spawnTimeout = setTimeout(spawnNext, 2000);
 
-            const sunInterval = setInterval(() => { if (this.gameRunning) this.spawnSun(); }, 5000);
+            const sunInterval = setInterval(() => { if (this.gameRunning && !this.isPaused) this.spawnSun(); }, 5000);
             this.intervals.push(sunInterval);
 
             const gameLoop = setInterval(() => {
-                if (!this.gameRunning) return;
+                if (!this.gameRunning || this.isPaused) return;
                 this.checkPeashooters();
                 this.checkSunflowers();
                 this.checkUshlepoks();
