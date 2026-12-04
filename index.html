@@ -204,28 +204,26 @@
             transform: scale(0.95);
         }
 
-        .music-toggle {
+        .pause-btn {
             position: absolute;
             top: 12px;
             right: 12px;
             z-index: 3000;
-            width: 44px;
-            height: 44px;
+            width: 54px;
+            height: 54px;
             cursor: pointer;
-            background: rgba(0,0,0,0.5);
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            padding: 5px;
-            transition: transform 0.15s ease, background 0.15s ease;
+            background: none;
+            border: none;
+            padding: 0;
+            transition: transform 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .music-toggle:hover {
+        .pause-btn:hover {
             transform: scale(1.1);
-            background: rgba(0,0,0,0.7);
         }
-        .music-toggle img {
+        .pause-btn img {
             width: 100%;
             height: 100%;
             object-fit: contain;
@@ -234,7 +232,7 @@
 
         .zoom-controls {
             position: absolute;
-            top: 60px;
+            top: 70px;
             right: 12px;
             z-index: 3000;
             display: flex;
@@ -257,6 +255,55 @@
         }
         .zoom-btn:hover {
             background: rgba(0,0,0,0.7);
+        }
+
+        .pause-menu {
+            position: absolute;
+            inset: 0;
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        .pause-menu.open {
+            display: flex;
+        }
+        .pause-menu-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('фонменю.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 1;
+            z-index: 1;
+        }
+        .pause-menu-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .pause-menu-btn {
+            width: 300px;
+            max-width: 80vw;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            transition: transform 0.15s ease;
+        }
+        .pause-menu-btn:hover {
+            transform: scale(1.05);
+        }
+        .pause-menu-btn img {
+            width: 100%;
+            height: auto;
+            display: block;
         }
 
         .top-bar {
@@ -1130,22 +1177,25 @@
             </div>
             <div class="loading-file" id="loadingFile">Подготовка…</div>
         </div>
-        <div class="music-toggle" id="musicToggle" title="Вкл/Выкл музыку">
-            <img id="musicIcon" src="yes.png" alt="Music On">
+        
+        <div class="pause-btn" id="pauseBtn" title="Пауза">
+            <img src="пауза.png" alt="Пауза">
         </div>
         <div class="zoom-controls">
             <button class="zoom-btn" id="zoomIn">+</button>
             <button class="zoom-btn" id="zoomOut">-</button>
         </div>
+        
         <div class="splash-screen" id="splashScreen">
             <img class="splash-logo" src="ддщ.webp" alt="Студия">
         </div>
+        
         <div class="menu-overlay" id="menuOverlay">
             <div class="menu-bg"></div>
             <div class="menu-content">
                 <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
                 <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
-                <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px;">СБРОСИТЬ ПРОГРЕСС</button>
+                <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px; display: none;">СБРОСИТЬ ПРОГРЕСС</button>
             </div>
         </div>
 
@@ -1201,6 +1251,22 @@
             <div class="progress-bar" id="progressBar"></div>
             <img class="progress-head" id="progressHead" src="loil.png" alt="Head">
         </div>
+
+        <div class="pause-menu" id="pauseMenu">
+            <div class="pause-menu-bg"></div>
+            <div class="pause-menu-content">
+                <button class="pause-menu-btn" id="musicToggleBtn">
+                    <img id="musicToggleImg" src="дада.png" alt="Музыка">
+                </button>
+                <button class="pause-menu-btn" id="soundToggleBtn">
+                    <img id="soundToggleImg" src="дада.png" alt="Звуки">
+                </button>
+                <button class="pause-menu-btn" id="resetProgressBtnPause">
+                    <img src="сброс.png" alt="Сброс прогресса">
+                </button>
+            </div>
+        </div>
+
     </div>
     <img class="ghost-plant" id="ghostPlant" style="display: none;" alt="">
 
