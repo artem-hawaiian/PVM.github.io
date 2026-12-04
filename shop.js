@@ -5,7 +5,8 @@
         { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: 25 },
         { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
         { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
-        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 }
+        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 },
+        { id: 'mina',       name: 'Подушка-мина', img: 'mina.webp', price: 150 }
     ];
 
     const MAX_PURCHASED = 20;
@@ -99,6 +100,7 @@
             updateCoins();
             say('ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?');
             renderShelf();
+            if (window.__game) window.__game.renderSeedBank();
         }
     }
 
