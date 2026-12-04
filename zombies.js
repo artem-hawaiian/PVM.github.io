@@ -55,8 +55,6 @@
                 const enterX = rightCol * this.cellWidth;
                 if (zombie.x <= enterX + this.cellWidth) {
                     zombie.hasEntered = true;
-                    this.enteredZombies++;
-                    this.updateProgressBar();
                 }
             }
 
