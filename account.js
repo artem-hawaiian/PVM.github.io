@@ -2,7 +2,7 @@
     'use strict';
 
     const STORAGE_KEY = 'pvm_account_v1';
-    const DEFAULT_NICK = 'Аноним';
+    const DEFAULT_NICK = 'аноним';
     const NICK_MAX = 20;
 
     const DEFAULT_AVATARS = [
@@ -24,6 +24,7 @@
             nick: DEFAULT_NICK,
             avatar: randomAvatar,
             coins: 0,
+            round: 1,
             progress: { zombiesKilled: 0, gamesPlayed: 0, bestWave: 0 },
             purchasedPlants: [],
             equippedPlant: null
@@ -71,6 +72,7 @@
             if (this.data.nick.length > NICK_MAX) this.data.nick = this.data.nick.slice(0, NICK_MAX);
             if (!this.data.avatar) this.data.avatar = DEFAULT_AVATARS[0];
             if (typeof this.data.coins !== 'number') this.data.coins = 0;
+            if (typeof this.data.round !== 'number') this.data.round = 1;
             if (!this.data.progress) this.data.progress = { zombiesKilled: 0, gamesPlayed: 0, bestWave: 0 };
             if (!Array.isArray(this.data.purchasedPlants)) this.data.purchasedPlants = [];
             saveAccount(this.data);
