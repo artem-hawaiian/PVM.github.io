@@ -32,7 +32,8 @@
             speed: 0.7,
             eating: false,
             damageInterval: null,
-            eatingPlantCol: -1
+            eatingPlantCol: -1,
+            hasEntered: false
         };
         this.zombies.push(zombieObj);
         this.moveZombie(zombieObj);
@@ -48,6 +49,16 @@
         if (!zombie.alive || !this.gameRunning) return;
         const interval = setInterval(() => {
             if (!zombie.alive || !this.gameRunning) { clearInterval(interval); return; }
+
+            if (!zombie.hasEntered) {
+                const rightCol = this.cols - 1;
+                const enterX = rightCol * this.cellWidth;
+                if (zombie.x <= enterX + this.cellWidth) {
+                    zombie.hasEntered = true;
+                    this.enteredZombies++;
+                    this.updateProgressBar();
+                }
+            }
 
             let hasPlant = false;
             for (let c = 0; c < this.cols; c++) {
