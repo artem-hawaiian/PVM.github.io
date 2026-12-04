@@ -10,13 +10,12 @@
     ];
 
     const MAX_PURCHASED = 20;
+    let shopAudio = null;
 
     function randomFraza() {
         const arr = window.SHEKA_FRAZY || ['ХЕЕЙ, Я ЖЕКА!'];
         return arr[Math.floor(Math.random() * arr.length)];
     }
-
-    let shopAudio = null;
 
     function say(text) {
         const sp = document.getElementById('shopSpeechText');
@@ -43,6 +42,11 @@
 
         if (!window.__isTutorialShop) {
             say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
+            const backBtn = document.getElementById('shopBackBtn');
+            if (backBtn) backBtn.style.display = 'none';
+        } else {
+            const backBtn = document.getElementById('shopBackBtn');
+            if (backBtn) backBtn.style.display = 'block';
         }
 
         const zheka = document.getElementById('shopZheka');
@@ -107,8 +111,10 @@
             if (window.__game) window.__game.renderSeedBank();
             renderShelf();
             
-            const backBtn = document.getElementById('shopBackBtn');
-            if (backBtn) backBtn.style.display = 'block';
+            if (window.__isTutorialShop) {
+                const backBtn = document.getElementById('shopBackBtn');
+                if (backBtn) backBtn.style.display = 'block';
+            }
             return;
         }
 
