@@ -16,11 +16,11 @@
         zombie.className = 'zombie';
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
         const rowWidth = rowElement.getBoundingClientRect().width;
-        
+
         zombie.style.left = `${rowWidth + (this.cellWidth * 2)}px`;
         zombie.style.top = `${this.cellHeight / 2 - 57}px`;
         rowElement.appendChild(zombie);
-        
+
         const zombieObj = {
             id: Date.now() + Math.random(),
             row,
@@ -49,6 +49,7 @@
         if (!zombie.alive || !this.gameRunning) return;
         const interval = setInterval(() => {
             if (!zombie.alive || !this.gameRunning) { clearInterval(interval); return; }
+
             let hasPlant = false;
             for (let c = 0; c < this.cols; c++) {
                 if (this.plants[zombie.row][c]) {
@@ -70,6 +71,7 @@
                     }
                 }
             }
+
             if (!hasPlant) {
                 if (zombie.eating) {
                     zombie.eating = false;
@@ -80,11 +82,16 @@
                 zombie.x -= zombie.speed;
                 zombie.element.style.left = `${zombie.x}px`;
             }
-            
-            if (zombie.x < -(this.cellWidth * 2)) {
-                this.gameOver();
-                clearInterval(interval);
-                return;
+
+            if (zombie.x < 0) {
+                const mower = this.mowers.find(m => m.row === zombie.row && !m.used);
+                if (mower) {
+                    this.activateMower(zombie.row);
+                } else if (zombie.x < -this.cellWidth) {
+                    this.gameOver();
+                    clearInterval(interval);
+                    return;
+                }
             }
         }, 50);
         this.intervals.push(interval);
@@ -170,10 +177,10 @@
     Game.prototype.activateMower = function (row) {
         const mower = this.mowers.find(m => m.row === row);
         if (!mower || mower.active || mower.used) return;
-        
+
         mower.active = true;
         mower.used = true;
-        
+
         let x = -15;
         const interval = setInterval(() => {
             if (!this.gameRunning) { clearInterval(interval); return; }
