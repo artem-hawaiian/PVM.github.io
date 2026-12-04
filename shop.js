@@ -6,7 +6,7 @@
         { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
         { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
         { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 },
-        { id: 'mina',       name: 'Подушка-мина', img: 'mina.webp', price: 150 }
+        { id: 'mina',       name: 'Подушка-мина', img: 'м.png', price: 150 }
     ];
 
     const MAX_PURCHASED = 20;
