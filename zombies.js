@@ -30,7 +30,7 @@
             hasCone: isCone,
             element: zombie,
             alive: true,
-            speed: 0.25,
+            speed: 0.67,
             eating: false,
             damageInterval: null,
             eatingPlantCol: -1,
