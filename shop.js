@@ -3,10 +3,10 @@
 
     const SHOP_PLANTS = [
         { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: null },
-        { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
-        { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
-        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 },
-        { id: 'mina',       name: 'Подушка-мина', img: 'м.png', price: 150 }
+        { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 250 },
+        { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 750 },
+        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 500 },
+        { id: 'mina',       name: 'Подушка-мина', img: 'м.png', price: 600 }
     ];
 
     const MAX_PURCHASED = 20;
