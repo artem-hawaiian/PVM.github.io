@@ -194,6 +194,7 @@
             this.totalZombies = TOTAL_ZOMBIES;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
+            this.firstZombieEntered = false;
             this.roundWon = false;
 
             this.dom = {
@@ -753,6 +754,7 @@
             this.gameRunning = true;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
+            this.firstZombieEntered = false;
             this.roundWon = false;
             this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
