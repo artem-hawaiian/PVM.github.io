@@ -16,13 +16,15 @@
         zombie.className = 'zombie';
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
         const rowWidth = rowElement.getBoundingClientRect().width;
-        zombie.style.left = `${rowWidth + 50}px`;
+        
+        zombie.style.left = `${rowWidth + (this.cellWidth * 2)}px`;
         zombie.style.top = `${this.cellHeight / 2 - 57}px`;
         rowElement.appendChild(zombie);
+        
         const zombieObj = {
             id: Date.now() + Math.random(),
             row,
-            x: rowWidth + 50,
+            x: rowWidth + (this.cellWidth * 2),
             hp: isCone ? CONE_HP : ZOMBIE_HP,
             maxHp: isCone ? CONE_HP : ZOMBIE_HP,
             hasCone: isCone,
@@ -79,19 +81,10 @@
                 zombie.element.style.left = `${zombie.x}px`;
             }
             
-            if (zombie.x < 60) {
-                this.activateMower(zombie.row);
-                zombie.alive = false;
-                zombie.element.remove();
-                const index = this.zombies.indexOf(zombie);
-                if (index > -1) this.zombies.splice(index, 1);
+            if (zombie.x < -(this.cellWidth * 2)) {
+                this.gameOver();
                 clearInterval(interval);
-                
-                // Проверка на конец игры, если газонокосилка уже использована
-                const mower = this.mowers.find(m => m.row === zombie.row);
-                if (mower && mower.used) {
-                    this.gameOver();
-                }
+                return;
             }
         }, 50);
         this.intervals.push(interval);
@@ -179,7 +172,7 @@
         if (!mower || mower.active || mower.used) return;
         
         mower.active = true;
-        mower.used = true; // Помечаем как использованную
+        mower.used = true;
         
         let x = -15;
         const interval = setInterval(() => {
@@ -196,7 +189,7 @@
             });
             if (x > 1300) {
                 clearInterval(interval);
-                mower.element.remove(); // Удаляем газонокосилку с экрана
+                mower.element.remove();
             }
         }, 50);
         this.intervals.push(interval);
