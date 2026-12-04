@@ -74,6 +74,8 @@
                 setTimeout(() => {
                     if (window.Shop) window.Shop.open();
                     updateShopText("ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ. КУПИ ЕГО И МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА");
+                    const backBtn = document.getElementById('shopBackBtn');
+                    if (backBtn) backBtn.style.display = 'block';
                 }, 100);
             }, true);
         }
