@@ -273,7 +273,7 @@
             position: absolute;
             inset: 0;
             background-image: url('фонменю.png');
-            background-size: cover;
+            background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
             opacity: 1;
@@ -286,15 +286,32 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 15px;
             width: 100%;
             max-width: 350px;
             margin: 0 auto;
         }
         
+        .pause-menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .pause-menu-label {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
         .pause-menu-btn {
             width: 100%;
-            max-width: 300px;
+            max-width: 250px;
             cursor: pointer;
             background: none;
             border: none;
@@ -307,7 +324,7 @@
         .pause-menu-btn img {
             width: 100%;
             height: auto;
-            max-height: 80px;
+            max-height: 60px;
             display: block;
             object-fit: contain;
         }
@@ -1264,13 +1281,22 @@
                 <button class="pause-menu-btn" id="resumeBtn">
                     <img src="exit.png" alt="Продолжить">
                 </button>
-                <button class="pause-menu-btn" id="musicToggleBtn">
-                    <img id="musicToggleImg" src="дада.png" alt="Музыка">
-                </button>
-                <button class="pause-menu-btn" id="soundToggleBtn">
-                    <img id="soundToggleImg" src="дада.png" alt="Звуки">
-                </button>
-                <button class="pause-menu-btn" id="resetProgressBtnPause">
+                
+                <div class="pause-menu-item">
+                    <span class="pause-menu-label">МУЗЫКА</span>
+                    <button class="pause-menu-btn" id="musicToggleBtn">
+                        <img id="musicToggleImg" src="дада.png" alt="Музыка">
+                    </button>
+                </div>
+
+                <div class="pause-menu-item">
+                    <span class="pause-menu-label">ЗВУКИ</span>
+                    <button class="pause-menu-btn" id="soundToggleBtn">
+                        <img id="soundToggleImg" src="дада.png" alt="Звуки">
+                    </button>
+                </div>
+
+                <button class="pause-menu-btn" id="resetProgressBtnPause" style="margin-top: 10px;">
                     <img src="сброс.png" alt="Сброс прогресса">
                 </button>
             </div>
