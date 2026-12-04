@@ -1,6 +1,7 @@
 (function () {
     'use strict';
 
+    const STORAGE_KEY = 'pvm_account_v1';
     const DEFAULT_NICK = 'Аноним';
     const NICK_MAX = 20;
 
@@ -14,8 +15,12 @@
     ];
 
     function loadAccount() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
         const randomAvatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
-        return {
+        const acc = {
             nick: DEFAULT_NICK,
             avatar: randomAvatar,
             coins: 0,
@@ -23,9 +28,12 @@
             purchasedPlants: [],
             equippedPlant: null
         };
+        saveAccount(acc);
+        return acc;
     }
 
     function saveAccount(acc) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(acc)); } catch (e) {}
     }
 
     function convertToPng(file) {
@@ -59,7 +67,21 @@
 
         init() {
             this.data = loadAccount();
+            if (typeof this.data.nick !== 'string') this.data.nick = DEFAULT_NICK;
+            if (this.data.nick.length > NICK_MAX) this.data.nick = this.data.nick.slice(0, NICK_MAX);
+            if (!this.data.avatar) this.data.avatar = DEFAULT_AVATARS[0];
+            if (typeof this.data.coins !== 'number') this.data.coins = 0;
+            if (!this.data.progress) this.data.progress = { zombiesKilled: 0, gamesPlayed: 0, bestWave: 0 };
+            if (!Array.isArray(this.data.purchasedPlants)) this.data.purchasedPlants = [];
+            saveAccount(this.data);
             this.render();
+            
+            document.getElementById('resetProgressBtn').addEventListener('click', () => {
+                if (confirm('Сбросить весь прогресс?')) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            });
         },
 
         onChange(fn) { this.listeners.push(fn); },
