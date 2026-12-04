@@ -10,7 +10,7 @@
     function initTutorial() {
         if (!window.Account) return;
 
-        if (window.Account.data.purchasedPlants.length > 1) {
+        if (window.Account.data.purchasedPlants.includes('peashooter')) {
             finishTutorial(true);
             return;
         }
