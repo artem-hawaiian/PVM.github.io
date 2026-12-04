@@ -883,28 +883,46 @@
             pointer-events: auto;
         }
         .shop-speech {
+            position: relative;
             background: #ffffff;
-            color: #000;
-            border: 3px solid #0d1528;
-            border-radius: 12px;
-            padding: 12px;
-            font-weight: 700;
-            font-size: 16px;
-            margin-bottom: 10px;
+            color: #2a2e3d;
+            border: 4px solid #66c4ce;
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-family: 'Arial', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            line-height: 1.4;
+            text-align: left;
+            margin-bottom: 20px;
             margin-right: 20px;
             max-width: 90%;
-            text-align: center;
-            position: relative;
-            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: auto;
         }
         .shop-speech::after {
             content: "";
             position: absolute;
-            bottom: -10px;
-            left: 60%;
-            transform: translateX(-50%);
-            border: 8px solid transparent;
-            border-top-color: #0d1528;
+            bottom: -14px;
+            right: 40px;
+            transform: none;
+            border-width: 14px 14px 0;
+            border-style: solid;
+            border-color: #66c4ce transparent transparent transparent;
+        }
+        .shop-speech::before {
+            content: "";
+            position: absolute;
+            bottom: -9px;
+            right: 44px;
+            transform: none;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            z-index: 1;
         }
         .shop-zheka {
             width: 100%;
@@ -939,10 +957,10 @@
         }
         .tutorial-speech {
             position: absolute;
-            right: 380px;
-            bottom: 300px;
+            right: 20px;
+            bottom: 480px;
             width: 420px;
-            min-height: 160px;
+            min-height: 100px;
             background: #ffffff;
             color: #2a2e3d;
             border: 4px solid #66c4ce;
@@ -964,8 +982,8 @@
             content: "";
             position: absolute;
             bottom: -14px;
-            left: 50%;
-            transform: translateX(-50%);
+            right: 80px;
+            transform: none;
             border-width: 14px 14px 0;
             border-style: solid;
             border-color: #66c4ce transparent transparent transparent;
@@ -974,8 +992,8 @@
             content: "";
             position: absolute;
             bottom: -9px;
-            left: 50%;
-            transform: translateX(-50%);
+            right: 84px;
+            transform: none;
             border-width: 10px 10px 0;
             border-style: solid;
             border-color: #ffffff transparent transparent transparent;
@@ -1149,7 +1167,10 @@
             <div class="shop-page-body">
                 <div class="shop-bank" id="shopBank"></div>
                 <div class="shop-zheka-col">
-                    <div class="shop-speech" id="shopSpeech"></div>
+                    <div class="shop-speech" id="shopSpeech">
+                        <div class="tutorial-speech-text" id="shopSpeechText"></div>
+                        <button class="tutorial-speech-next" id="shopSpeechNext" style="display: none;">Дальше</button>
+                    </div>
                     <img class="shop-zheka" id="shopZheka" src="10317.gif" alt="Жека">
                 </div>
             </div>
