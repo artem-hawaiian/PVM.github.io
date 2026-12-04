@@ -935,29 +935,98 @@
             height: 500px;
             object-fit: contain;
             object-position: bottom right;
+            z-index: 2550;
         }
         .tutorial-speech {
             position: absolute;
             right: 380px;
             bottom: 300px;
-            width: 400px;
+            width: 420px;
+            min-height: 160px;
             background: #ffffff;
-            color: #000;
-            border: 3px solid #0d1528;
-            border-radius: 12px;
-            padding: 16px;
-            font-weight: 700;
-            font-size: 18px;
-            text-align: center;
-            position: relative;
+            color: #2a2e3d;
+            border: 4px solid #66c4ce;
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-family: 'Arial', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            line-height: 1.4;
+            text-align: left;
+            z-index: 2600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: auto;
         }
         .tutorial-speech::after {
             content: "";
             position: absolute;
-            bottom: -10px;
-            right: 40px;
-            border: 8px solid transparent;
-            border-top-color: #0d1528;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 14px 14px 0;
+            border-style: solid;
+            border-color: #66c4ce transparent transparent transparent;
+        }
+        .tutorial-speech::before {
+            content: "";
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            z-index: 1;
+        }
+        .tutorial-speech-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            background: #ffffff;
+            border: 3px solid #66c4ce;
+            border-radius: 50%;
+            color: #66c4ce;
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+            pointer-events: auto;
+        }
+        .tutorial-speech-close:hover {
+            transform: scale(1.1);
+        }
+        .tutorial-speech-next {
+            align-self: flex-end;
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: #ffffff;
+            border: 3px solid #66c4ce;
+            border-radius: 8px;
+            color: #2a2e3d;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            pointer-events: auto;
+        }
+        .tutorial-speech-next:hover {
+            background: #f0fbfc;
+        }
+        .tutorial-speech-next:active {
+            transform: scale(0.95);
+        }
+        .tutorial-speech-text {
+            padding-right: 20px;
+            margin-bottom: 10px;
         }
 
         .game-over-screen {
@@ -1061,7 +1130,11 @@
 
         <div class="tutorial-overlay" id="tutorialOverlay">
             <img class="tutorial-zheka" src="10317.gif" alt="Жека">
-            <div class="tutorial-speech" id="tutorialSpeech"></div>
+            <div class="tutorial-speech" id="tutorialSpeech">
+                <button class="tutorial-speech-close" id="tutorialSpeechClose">×</button>
+                <div class="tutorial-speech-text" id="tutorialSpeechText"></div>
+                <button class="tutorial-speech-next" id="tutorialSpeechNext">Дальше</button>
+            </div>
         </div>
 
         <div class="shop-page" id="shopPage">
