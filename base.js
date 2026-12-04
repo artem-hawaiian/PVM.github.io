@@ -37,7 +37,7 @@
         mina_armed: 'mina.webp',
         explosion: 'boom123.gif',
         loil: 'loil.png',
-        zondre_head: 'zondre_head.png'
+        zondre_head: 'loil.png'
     };
 
     const AUDIO_FILES = {
@@ -179,6 +179,7 @@
             this.totalZombies = TOTAL_ZOMBIES;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
+            this.enteredZombies = 0; 
             this.roundWon = false;
 
             this.dom = {
@@ -643,6 +644,7 @@
             this.gameRunning = false;
             this.intervals.forEach(clearInterval);
             this.timeouts.forEach(clearTimeout);
+            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
             this.audioManager.stopBackground();
             this.audioManager.playSound('gameover');
 
@@ -651,11 +653,12 @@
         }
 
         winGame() {
-            if (!this.gameRunning) return;
+            if (!this.gameRunning || this.roundWon) return;
             this.gameRunning = false;
             this.roundWon = true;
             this.intervals.forEach(clearInterval);
             this.timeouts.forEach(clearTimeout);
+            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
             this.audioManager.stopBackground();
             this.audioManager.playSound('win');
 
@@ -667,19 +670,19 @@
             head.style.transform = 'translate(-50%, -50%) scale(1)';
             head.style.zIndex = '10000';
             head.style.cursor = 'pointer';
-            head.style.transition = 'all 1s ease-in-out';
-            head.style.width = '100px';
+            head.style.transition = 'all 1.5s ease-in-out';
+            head.style.width = '120px';
             head.style.height = 'auto';
             this.dom.gameContainer.appendChild(head);
 
             head.addEventListener('click', () => {
                 head.style.left = '50%';
                 head.style.top = '50%';
-                head.style.transform = 'translate(-50%, -50%) scale(3)';
+                head.style.transform = 'translate(-50%, -50%) scale(2.5)';
                 head.style.opacity = '0';
                 setTimeout(() => {
                     location.reload();
-                }, 1000);
+                }, 1500);
             });
         }
 
@@ -687,21 +690,23 @@
             this.gameRunning = true;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
+            this.enteredZombies = 0;
             this.roundWon = false;
 
             this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
 
-            const zombieInterval = setInterval(() => {
-                if (!this.gameRunning || this.spawnedZombies >= this.totalZombies) {
-                    if (this.spawnedZombies >= this.totalZombies) clearInterval(zombieInterval);
-                    return;
-                }
+            const spawnNext = () => {
+                if (!this.gameRunning || this.spawnedZombies >= this.totalZombies) return;
+                
                 this.spawnZombie();
                 this.spawnedZombies++;
-                this.updateProgressBar();
-            }, 3000);
-            this.intervals.push(zombieInterval);
+                
+                const nextDelay = 3000 + Math.random() * 4000;
+                this.spawnTimeout = setTimeout(spawnNext, nextDelay);
+            };
+
+            this.spawnTimeout = setTimeout(spawnNext, 2000);
 
             const sunInterval = setInterval(() => { if (this.gameRunning) this.spawnSun(); }, 5000);
             this.intervals.push(sunInterval);
@@ -720,9 +725,9 @@
         updateProgressBar() {
             if (!this.dom.progressBar || !this.dom.progressHead) return;
             
-            const spawnPct = (this.spawnedZombies / this.totalZombies) * 50;
+            const enterPct = (this.enteredZombies / this.totalZombies) * 50;
             const killPct = (this.killedZombies / this.totalZombies) * 50;
-            const pct = Math.min(100, spawnPct + killPct);
+            const pct = Math.min(100, enterPct + killPct);
             
             this.dom.progressBar.style.width = pct + '%';
             this.dom.progressHead.style.right = pct + '%';
