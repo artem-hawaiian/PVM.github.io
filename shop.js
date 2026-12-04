@@ -42,12 +42,10 @@
 
         if (!window.__isTutorialShop) {
             say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
-            const backBtn = document.getElementById('shopBackBtn');
-            if (backBtn) backBtn.style.display = 'none';
-        } else {
-            const backBtn = document.getElementById('shopBackBtn');
-            if (backBtn) backBtn.style.display = 'block';
         }
+
+        const backBtn = document.getElementById('shopBackBtn');
+        if (backBtn) backBtn.style.display = 'block';
 
         const zheka = document.getElementById('shopZheka');
         if (zheka && !zheka.dataset.bound) {
@@ -76,9 +74,6 @@
         if (!page) return;
         page.classList.remove('open');
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
-
-        const backBtn = document.getElementById('shopBackBtn');
-        if (backBtn) backBtn.style.display = 'none';
 
         const menu = document.getElementById('menuOverlay');
         if (menu && !window.__isTutorialShop) menu.classList.remove('hidden');
@@ -110,11 +105,6 @@
             say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
             if (window.__game) window.__game.renderSeedBank();
             renderShelf();
-            
-            if (window.__isTutorialShop) {
-                const backBtn = document.getElementById('shopBackBtn');
-                if (backBtn) backBtn.style.display = 'block';
-            }
             return;
         }
 
