@@ -26,17 +26,21 @@
         const game = window.__game;
         if (!game) return null;
 
+        if (game.audioManager) {
+            game.audioManager.playSound('money');
+        }
+
         const ticketImg = document.createElement('img');
         ticketImg.src = drop.img;
         ticketImg.className = 'sun'; 
-        ticketImg.style.width = '40px';
-        ticketImg.style.height = '40px';
+        ticketImg.style.width = '45px';
+        ticketImg.style.height = '45px';
         ticketImg.style.position = 'absolute';
         ticketImg.style.zIndex = '15';
         ticketImg.style.cursor = 'pointer';
         
-        let currentX = zombieX;
-        let currentY = 50; 
+        const currentX = Math.max(20, zombieX);
+        const currentY = (game.cellHeight / 2) - 22; 
         
         ticketImg.style.left = `${currentX}px`;
         ticketImg.style.top = `${currentY}px`;
@@ -48,12 +52,22 @@
             return null;
         }
 
+        const blinkAnim = ticketImg.animate([
+            { opacity: 1, transform: 'scale(1)' },
+            { opacity: 0.35, transform: 'scale(0.92)' },
+            { opacity: 1, transform: 'scale(1)' }
+        ], {
+            duration: 700,
+            iterations: Infinity
+        });
+
         let isCollected = false;
         
         ticketImg.addEventListener('click', (e) => {
             e.stopPropagation();
             if (isCollected) return;
             isCollected = true;
+            blinkAnim.cancel();
             
             if (window.Account) window.Account.addCoins(drop.tickets);
             if (game.audioManager) game.audioManager.playSound('coin');
@@ -62,25 +76,13 @@
             if (window.Account) window.Account.emit();
         });
 
-        const targetY = row * game.cellHeight + game.cellHeight - 40;
-
-        const fallInterval = setInterval(() => {
-            if (!game.gameRunning) { clearInterval(fallInterval); return; }
-            
-            if (currentY < targetY) {
-                currentY += 4;
-                if (currentY > targetY) currentY = targetY;
-                ticketImg.style.top = `${currentY}px`;
-            } else {
-                clearInterval(fallInterval);
-                setTimeout(() => {
-                    if (!isCollected && ticketImg.parentNode) {
-                        ticketImg.classList.add('sun-fade-out');
-                        setTimeout(() => { if (ticketImg.parentNode) ticketImg.remove(); }, 500);
-                    }
-                }, 10000);
+        setTimeout(() => {
+            if (!isCollected && ticketImg.parentNode) {
+                blinkAnim.cancel();
+                ticketImg.classList.add('sun-fade-out');
+                setTimeout(() => { if (ticketImg.parentNode) ticketImg.remove(); }, 500);
             }
-        }, 30);
+        }, 10000);
 
         return drop;
     }
