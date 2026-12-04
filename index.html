@@ -737,14 +737,16 @@
             border-bottom: 3px solid #0d1528;
         }
         .shop-page-back {
-            background: #ffd200;
-            border: 3px solid #0d1528;
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-weight: 900;
-            font-size: 14px;
+            background: transparent;
+            border: none;
+            padding: 0;
             cursor: pointer;
-            color: #0d1528;
+            display: none;
+        }
+        .shop-page-back img {
+            height: 40px;
+            width: auto;
+            display: block;
         }
         .shop-page-coins {
             display: flex;
@@ -1155,9 +1157,11 @@
             </div>
         </div>
 
+        <div class="shop-page" id="shopPage">
+            <div class="shop-page-bg"></div>
             <div class="shop-page-header">
-                <button class="shop-page-back" id="shopBackBtn" style="display: none; background: transparent; border: none; padding: 0; cursor: pointer;">
-                    <img src="exit.png" alt="Выход" style="height: 40px; width: auto; display: block;">
+                <button class="shop-page-back" id="shopBackBtn">
+                    <img src="exit.png" alt="Выход">
                 </button>
                 <div class="shop-page-coins">
                     <img src="gifmoney.png" alt="">
