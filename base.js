@@ -52,7 +52,11 @@
         gameover: 'gameover.mp3',
         win: 'win.mp3',
         pause: 'pause.mp3',
-        buy: 'buy.mp3'
+        buy: 'buy.mp3',
+        zombie: 'zombie.mp3',
+        money: 'money.mp3',
+        coin: 'coin.mp3',
+        click: 'click.mp3'
     };
 
     const PLANT_COOLDOWNS = {
@@ -76,7 +80,6 @@
     const MINA_SECOND_HIT_DELAY = 500;
     const MINA_HP = 300;
     const ALL_PLANT_TYPES = ['sunflower', 'peashooter', 'egg', 'ushlepok', 'mina'];
-    
     const TOTAL_ZOMBIES = 10; 
 
     class AudioManager {
@@ -110,7 +113,6 @@
                 const menuOverlay = document.getElementById('menuOverlay');
                 const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
                 const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
-                
                 const pauseMenu = document.getElementById('pauseMenu');
                 const isPaused = pauseMenu && pauseMenu.classList.contains('open');
                 
@@ -189,7 +191,6 @@
             this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
             this._scale = 1;
             this._zoom = 1;
-
             this.totalZombies = TOTAL_ZOMBIES;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
@@ -225,7 +226,6 @@
 
             this.adjustScale();
             window.addEventListener('resize', () => this.adjustScale(), { passive: true });
-
             this.init();
             this.preloadAssets();
         }
@@ -346,7 +346,6 @@
         setupPauseMenu() {
             const pBtn = this.dom.pauseBtn;
             const pMenu = this.dom.pauseMenu;
-            
             if (!pBtn || !pMenu) return;
 
             pBtn.addEventListener('click', () => {
@@ -439,6 +438,13 @@
             this.setupPauseMenu();
             this.setupZoom();
             this.renderSeedBank();
+
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('button, .pause-menu-btn, .tutorial-speech-next, .tutorial-speech-close, .seed, .shop-slot, .sun, .pause-btn, .shop-btn, .start-btn');
+                if (target) {
+                    this.audioManager.playSound('click');
+                }
+            }, { passive: true });
         }
 
         renderSeedBank() {
@@ -702,7 +708,6 @@
             if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
             this.audioManager.stopBackground();
             this.audioManager.playSound('gameover');
-
             const go = document.getElementById('gameOverScreen');
             if (go) go.classList.remove('hidden');
         }
@@ -749,7 +754,6 @@
             this.spawnedZombies = 0;
             this.killedZombies = 0;
             this.roundWon = false;
-
             this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
 
@@ -760,10 +764,8 @@
                     }
                     return;
                 }
-                
                 this.spawnZombie();
                 this.spawnedZombies++;
-                
                 const nextDelay = 3000 + Math.random() * 4000;
                 this.spawnTimeout = setTimeout(spawnNext, nextDelay);
             };
@@ -786,13 +788,10 @@
 
         updateProgressBar() {
             if (!this.dom.progressBar || !this.dom.progressHead) return;
-            
             const killPct = (this.killedZombies / this.totalZombies) * 100;
             const pct = Math.min(100, killPct);
-            
             this.dom.progressBar.style.width = pct + '%';
             this.dom.progressHead.style.right = pct + '%';
-
             if (pct >= 100 && !this.roundWon) {
                 this.winGame();
             }
