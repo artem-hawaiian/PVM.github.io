@@ -2,7 +2,7 @@
     'use strict';
 
     const SHOP_PLANTS = [
-        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: 25 },
+        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: 0, isTicket: true },
         { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 25 },
         { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 75 },
         { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 100 },
@@ -19,7 +19,7 @@
     let shopAudio = null;
 
     function say(text) {
-        const sp = document.getElementById('shopSpeech');
+        const sp = document.getElementById('shopSpeechText');
         if (sp) sp.textContent = text;
     }
 
@@ -41,7 +41,9 @@
             shopAudio.play().catch(() => {});
         } catch (e) {}
 
-        say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
+        if (!window.__isTutorialShop) {
+            say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
+        }
 
         const zheka = document.getElementById('shopZheka');
         if (zheka && !zheka.dataset.bound) {
@@ -52,8 +54,17 @@
         const back = document.getElementById('shopBackBtn');
         if (back && !back.dataset.bound) {
             back.dataset.bound = '1';
-            back.addEventListener('click', closeShop);
+            back.addEventListener('click', tryCloseShop);
         }
+    }
+
+    function tryCloseShop() {
+        const acc = window.Account;
+        if (acc && !acc.data.purchasedPlants.includes('peashooter')) {
+            say('У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО');
+            return;
+        }
+        closeShop();
     }
 
     function closeShop() {
@@ -63,7 +74,7 @@
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.remove('hidden');
+        if (menu && !window.__isTutorialShop) menu.classList.remove('hidden');
 
         if (window.__game && window.__game.audioManager) {
             try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
@@ -85,7 +96,7 @@
             say('БОЛЬШЕ 20 РАСТЕНИЙ НЕЛЬЗЯ!');
             return;
         }
-        if (acc.coins < p.price) {
+        if (!p.isTicket && acc.coins < p.price) {
             say('МАЛО МОНЕТ! ПРИХОДИ, КОГДА РАЗБОГАТЕЕШЬ.');
             if (slotEl) {
                 slotEl.classList.remove('shake');
@@ -94,7 +105,14 @@
             }
             return;
         }
-        if (acc.spendCoins(p.price)) {
+        
+        if (p.isTicket) {
+            acc.data.purchasedPlants.push(p.id);
+            acc.emit();
+            say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
+            if (window.__game) window.__game.renderSeedBank();
+            renderShelf();
+        } else if (acc.spendCoins(p.price)) {
             acc.data.purchasedPlants.push(p.id);
             acc.emit();
             updateCoins();
@@ -117,7 +135,7 @@
         SHOP_PLANTS.forEach(p => {
             const bought = isBought(acc, p);
             const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
-            const poor = acc.coins < p.price;
+            const poor = !p.isTicket && acc.coins < p.price;
             let label = 'КУПИТЬ';
             if (bought) label = 'КУПЛЕНО';
             else if (full) label = 'ПОЛНО';
@@ -126,15 +144,21 @@
             const slot = document.createElement('div');
             slot.className = 'shop-slot' + (bought ? ' bought' : '') + (!bought && poor ? ' cant' : '');
             slot.dataset.id = p.id;
+            
+            let priceHtml = `<img src="gifmoney.png" alt=""><span>${p.price}</span>`;
+            if (p.isTicket) {
+                priceHtml = `<img src="gifmoney.png" alt=""><span>ТИКЕТ</span>`;
+            }
+
             slot.innerHTML = `
                 <div class="shop-slot-name">${p.name}</div>
                 <img class="shop-slot-img" src="${p.img}" alt="${p.name}">
                 ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
-                <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>
+                <div class="shop-slot-tag">${priceHtml}</div>
                 <button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>
             `;
             slot.addEventListener('click', () => {
-                say(p.name.toUpperCase() + '! ' + (bought ? 'ЭТО У ТЕБЯ УЖЕ ЕСТЬ.' : 'ВСЕГО ЗА ' + p.price + '!'));
+                say(p.name.toUpperCase() + '! ' + (bought ? 'ЭТО У ТЕБЯ УЖЕ ЕСТЬ.' : 'ЗАБИРАЙ!'));
             });
             slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
                 e.stopPropagation();
