@@ -1,14 +1,10 @@
 (function () {
     'use strict';
 
-    let tutState = 0;
     let currentStep = 0;
-
-    const phrases = [
-        'Привет Артем гавайский! Это страница твоего профиля!',
-        'В левом верхнем углу можно изменить свое имя, ты же не хочешь быть анонимом?',
-        'Красивое имя, но у тебя нет растений. Пойдем ко мне в магазин, дам что-нибудь даром!'
-    ];
+    let isInShop = false;
+    let tutorialFinished = false;
+    let playerName = "ИГРОК";
 
     window.addEventListener('load', () => {
         const splash = document.getElementById('splashScreen');
@@ -27,35 +23,35 @@
 
     function initTutorial() {
         if (!window.Account) return;
-
         if (window.Account.data.purchasedPlants.includes('peashooter')) {
             finishTutorial(true);
             return;
         }
 
+        playerName = window.Account.nick || "ИГРОК";
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
+        
         if (startBtn) startBtn.style.display = 'none';
         if (shopBtn) shopBtn.style.display = 'none';
 
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.add('open');
 
-        currentStep = 0;
-        updateText(phrases[currentStep]);
-
+        currentStep = 1;
+        updateTutText(getStepText(currentStep));
         const nextBtn = document.getElementById('tutorialSpeechNext');
         if (nextBtn) {
+            nextBtn.style.display = 'block';
             nextBtn.onclick = () => {
                 currentStep++;
-                if (currentStep < phrases.length) {
-                    updateText(phrases[currentStep]);
-                } else {
-                    updateText('Идем в магазин!');
+                updateTutText(getStepText(currentStep));
+                
+                if (currentStep === 3) {
                     if (shopBtn) shopBtn.style.display = 'block';
                     nextBtn.style.display = 'none';
                     const closeBtn = document.getElementById('tutorialSpeechClose');
-                    if (closeBtn) closeBtn.style.display = 'none';
+                    if (closeBtn) closeBtn.style.display = 'flex';
                 }
             };
         }
@@ -67,80 +63,101 @@
             };
         }
 
-        const nickEl = document.getElementById('accountNick');
-        if (nickEl) {
-            const observer = new MutationObserver(() => {
-                if (tutState === 0) {
-                    tutState = 1;
-                    const name = window.Account.nick;
-                    phrases[2] = name.toUpperCase() + ' КРАСИВОЕ ИМЯ, НО У ТЕБЯ НЕТ РАСТЕНИЙ, ПОЙДЕМ КО МНЕ В МАГАЗИН ДАМ ЧТО НИБУДЬ ДАРОМ';
-                    if (currentStep === 2) {
-                        updateText(phrases[2]);
-                    }
-                    if (shopBtn) shopBtn.style.display = 'block';
-                }
-            });
-            observer.observe(nickEl, { childList: true, characterData: true, subtree: true });
-        }
-
         if (shopBtn) {
             shopBtn.addEventListener('click', (e) => {
-                if (tutState === 0 || tutState === 1) {
-                    if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
-                        window.Account.data.purchasedPlants.push('peashooter');
-                        window.Account.emit();
-                        if (window.__game) window.__game.renderSeedBank();
-                    }
-                    e.stopImmediatePropagation();
-                    if (tut) tut.classList.remove('open');
-                    setTimeout(() => {
-                        if (window.Shop) window.Shop.open();
-                    }, 100);
-                }
+                e.stopImmediatePropagation();
+                if (tut) tut.classList.remove('open');
+                if (shopBtn) shopBtn.style.display = 'none';
+                isInShop = true;
+                
+                setTimeout(() => {
+                    if (window.Shop) window.Shop.open();
+                    updateShopText("ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ, ТЕПЕРЬ МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА");
+                }, 100);
             }, true);
         }
 
         const backBtn = document.getElementById('shopBackBtn');
         if (backBtn) {
             backBtn.addEventListener('click', (e) => {
-                if (tutState === 0 || tutState === 1) {
-                    tutState = 3;
+                if (isInShop) {
                     e.stopImmediatePropagation();
+                    isInShop = false;
+                    
+                    if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
+                        window.Account.data.purchasedPlants.push('peashooter');
+                        window.Account.emit();
+                        if (window.__game) window.__game.renderSeedBank();
+                    }
+
                     setTimeout(() => {
                         if (window.Shop) window.Shop.close();
-                        finishTutorial(false);
+                        
+                        if (!tutorialFinished) {
+                            currentStep = 5;
+                            if (tut) tut.classList.add('open');
+                            updateTutText(getStepText(currentStep));
+                            if (startBtn) startBtn.style.display = 'block';
+                            if (nextBtn) nextBtn.style.display = 'none';
+                            const closeB = document.getElementById('tutorialSpeechClose');
+                            if (closeB) closeB.style.display = 'flex';
+                        }
                     }, 100);
+                }
+            }, true);
+        }
+
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                if (!tutorialFinished && currentStep === 5) {
+                    tutorialFinished = true;
+                    if (tut) tut.classList.remove('open');
+                    
+                    setTimeout(() => {
+                        if (tut) tut.classList.add('open');
+                        updateTutText("У ТЕБЯ ЕСТЬ ГОРОХОСТРЕЛ ЗА 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ");
+                        const nextB = document.getElementById('tutorialSpeechNext');
+                        if (nextB) nextB.style.display = 'none';
+                        const closeB = document.getElementById('tutorialSpeechClose');
+                        if (closeB) closeB.style.display = 'flex';
+                        
+                        setTimeout(() => {
+                            if (tut) tut.classList.remove('open');
+                        }, 8000);
+                    }, 500);
                 }
             }, true);
         }
     }
 
-    function updateText(text) {
+    function getStepText(step) {
+        if (step === 1) return "ХАЙЙ, ПРИВЕТ НОВЫЙ ИГРОК";
+        if (step === 2) return "СЛЕВА В ВЕРХНЕМ УГЛУ ТВОЙ ПРОФИЛЬ, МОЖЕШЬ ИЗМЕНИТЬ ИМЯ ИЛИ АВАТАРКУ";
+        if (step === 3) return playerName.toUpperCase() + ", ИНТЕРЕСНО, НУ ТЕПЕРЬ ПОЙДЕМ В МАГАЗИН, ВОТ ТУТ ПОЯВИЛАСЬ КНОПКА";
+        if (step === 4) return "ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ, ТЕПЕРЬ МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА";
+        if (step === 5) return "ПОЯВИЛАСЬ КНОПКА СТАРТА, НАЖМИ НА НЕЕ ЧТО БЫ ПРИЙТИ НА ПОЛЕ";
+        if (step === 6) return "У ТЕБЯ ЕСТЬ ГОРОХОСТРЕЛ ЗА 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ";
+        return "";
+    }
+
+    function updateTutText(text) {
         const sp = document.getElementById('tutorialSpeechText');
+        if (sp) sp.textContent = text;
+    }
+
+    function updateShopText(text) {
+        const sp = document.getElementById('shopSpeechText');
         if (sp) sp.textContent = text;
     }
 
     function finishTutorial(skip) {
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.remove('open');
+        tutorialFinished = true;
 
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
-
-        if (!skip) {
-            if (tut) tut.classList.add('open');
-            updateText('У ТЕБЯ ЕСТЬ ГОРОХСТРЕЛ, ОН СТОИТ 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ ЧТО БЫ ОБОРОЯТСЯ ОТ ЗОНДРЕ КВАСАКЕ');
-            
-            const nextBtn = document.getElementById('tutorialSpeechNext');
-            const closeBtn = document.getElementById('tutorialSpeechClose');
-            if (nextBtn) nextBtn.style.display = 'none';
-            if (closeBtn) closeBtn.style.display = 'flex';
-
-            setTimeout(() => {
-                if (tut) tut.classList.remove('open');
-            }, 6000);
-        }
     }
-})();
+})();o
