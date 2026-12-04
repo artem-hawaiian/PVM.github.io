@@ -8,7 +8,6 @@
 
     Game.prototype.spawnZombie = function () {
         if (!this.gameRunning) return;
-        this.zombieCounter++;
         const row = Math.floor(Math.random() * this.rows);
         const isCone = Math.random() < 0.35;
         const zombie = document.createElement('img');
@@ -171,6 +170,9 @@
             const idx = this.zombies.indexOf(zombie);
             if (idx > -1) this.zombies.splice(idx, 1);
             if (window.Tickets) window.Tickets.onZombieKilled();
+            
+            this.killedZombies++;
+            this.updateProgressBar();
         }
     };
 
