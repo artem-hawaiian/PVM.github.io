@@ -278,7 +278,7 @@
     Game.prototype.checkPeashooters = function () {
         const now = Date.now();
         for (let r = 0; r < this.rows; r++) {
-            const hasZombie = this.zombies.some(z => z.row === r && z.alive);
+            const hasZombie = this.zombies.some(z => z.row === r && z.alive && z.hasEntered);
             if (hasZombie) {
                 for (let c = 0; c < this.cols; c++) {
                     if (this.plants[r][c] && this.plants[r][c].type === 'peashooter') {
