@@ -2,6 +2,13 @@
     'use strict';
 
     let tutState = 0;
+    let currentStep = 0;
+
+    const phrases = [
+        'Привет Артем гавайский! Это страница твоего профиля!',
+        'В левом верхнем углу можно изменить свое имя, ты же не хочешь быть анонимом?',
+        'Красивое имя, но у тебя нет растений. Пойдем ко мне в магазин, дам что-нибудь даром!'
+    ];
 
     window.addEventListener('load', () => {
         const splash = document.getElementById('splashScreen');
@@ -34,8 +41,31 @@
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.add('open');
 
-        say('ХААЙ ПРИВВ НОВЫЙ ИГРОК!! =D');
-        setTimeout(() => say('В ЛЕВОМ ВЕРХНЕМ УГЛУ МОЖНО ИЗМЕНИТЬ СВОЕ ИМЯ, ТЫ ЖЕ НЕ ХОЧЕШЬ БЫТЬ АНОНИМОМ?'), 3000);
+        currentStep = 0;
+        updateText(phrases[currentStep]);
+
+        const nextBtn = document.getElementById('tutorialSpeechNext');
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                currentStep++;
+                if (currentStep < phrases.length) {
+                    updateText(phrases[currentStep]);
+                } else {
+                    updateText('Идем в магазин!');
+                    if (shopBtn) shopBtn.style.display = 'block';
+                    nextBtn.style.display = 'none';
+                    const closeBtn = document.getElementById('tutorialSpeechClose');
+                    if (closeBtn) closeBtn.style.display = 'none';
+                }
+            };
+        }
+
+        const closeBtn = document.getElementById('tutorialSpeechClose');
+        if (closeBtn) {
+            closeBtn.onclick = () => {
+                finishTutorial(true);
+            };
+        }
 
         const nickEl = document.getElementById('accountNick');
         if (nickEl) {
@@ -43,7 +73,10 @@
                 if (tutState === 0) {
                     tutState = 1;
                     const name = window.Account.nick;
-                    say(name.toUpperCase() + ' КРАСИВОЕ ИМЯ, НО У ТЕБЯ НЕТ РАСТЕНИЙ, ПОЙДЕМ КО МНЕ В МАГАЗИН ДАМ ЧТО НИБУДЬ ДАРОМ');
+                    phrases[2] = name.toUpperCase() + ' КРАСИВОЕ ИМЯ, НО У ТЕБЯ НЕТ РАСТЕНИЙ, ПОЙДЕМ КО МНЕ В МАГАЗИН ДАМ ЧТО НИБУДЬ ДАРОМ';
+                    if (currentStep === 2) {
+                        updateText(phrases[2]);
+                    }
                     if (shopBtn) shopBtn.style.display = 'block';
                 }
             });
@@ -52,19 +85,17 @@
 
         if (shopBtn) {
             shopBtn.addEventListener('click', (e) => {
-                if (tutState === 1) {
+                if (tutState === 0 || tutState === 1) {
                     if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
                         window.Account.data.purchasedPlants.push('peashooter');
                         window.Account.emit();
                         if (window.__game) window.__game.renderSeedBank();
                     }
-                    say('У ТЕБЯ 0 ГИФОК, ГРУСТНО, НО КАК РАЗ ГОРОХСТРЕЛ ЩАС ДАРОМ, МОЖЕШЬ ЗАБАТЬ СЕБЕ))');
                     e.stopImmediatePropagation();
-                    const tut = document.getElementById('tutorialOverlay');
                     if (tut) tut.classList.remove('open');
                     setTimeout(() => {
                         if (window.Shop) window.Shop.open();
-                    }, 2500);
+                    }, 100);
                 }
             }, true);
         }
@@ -72,7 +103,7 @@
         const backBtn = document.getElementById('shopBackBtn');
         if (backBtn) {
             backBtn.addEventListener('click', (e) => {
-                if (tutState === 1) {
+                if (tutState === 0 || tutState === 1) {
                     tutState = 3;
                     e.stopImmediatePropagation();
                     setTimeout(() => {
@@ -84,8 +115,8 @@
         }
     }
 
-    function say(text) {
-        const sp = document.getElementById('tutorialSpeech');
+    function updateText(text) {
+        const sp = document.getElementById('tutorialSpeechText');
         if (sp) sp.textContent = text;
     }
 
@@ -100,7 +131,13 @@
 
         if (!skip) {
             if (tut) tut.classList.add('open');
-            say('У ТЕБЯ ЕСТЬ ГОРОХСТРЕЛ, ОН СТОИТ 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ ЧТО БЫ ОБОРОЯТСЯ ОТ ЗОНДРЕ КВАСАКЕ');
+            updateText('У ТЕБЯ ЕСТЬ ГОРОХСТРЕЛ, ОН СТОИТ 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ ЧТО БЫ ОБОРОЯТСЯ ОТ ЗОНДРЕ КВАСАКЕ');
+            
+            const nextBtn = document.getElementById('tutorialSpeechNext');
+            const closeBtn = document.getElementById('tutorialSpeechClose');
+            if (nextBtn) nextBtn.style.display = 'none';
+            if (closeBtn) closeBtn.style.display = 'flex';
+
             setTimeout(() => {
                 if (tut) tut.classList.remove('open');
             }, 6000);
