@@ -288,8 +288,10 @@
             justify-content: center;
             gap: 20px;
         }
+        
+        /* Ограничиваем размеры кнопок паузы */
         .pause-menu-btn {
-            width: 300px;
+            width: 300px; 
             max-width: 80vw;
             cursor: pointer;
             background: none;
@@ -304,6 +306,7 @@
             width: 100%;
             height: auto;
             display: block;
+            object-fit: contain;
         }
 
         .top-bar {
@@ -1255,6 +1258,9 @@
         <div class="pause-menu" id="pauseMenu">
             <div class="pause-menu-bg"></div>
             <div class="pause-menu-content">
+                <button class="pause-menu-btn" id="resumeBtn">
+                    <img src="exit.png" alt="Продолжить">
+                </button>
                 <button class="pause-menu-btn" id="musicToggleBtn">
                     <img id="musicToggleImg" src="дада.png" alt="Музыка">
                 </button>
