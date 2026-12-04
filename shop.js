@@ -33,12 +33,14 @@
         renderShelf();
         updateCoins();
 
-        try {
-            shopAudio = new Audio('shop2.mp3');
-            shopAudio.loop = true;
-            shopAudio.volume = 0.4;
-            shopAudio.play().catch(() => {});
-        } catch (e) {}
+        if (window.__game && window.__game.audioManager.musicEnabled) {
+            try {
+                shopAudio = new Audio('shop2.mp3');
+                shopAudio.loop = true;
+                shopAudio.volume = 0.4;
+                shopAudio.play().catch(() => {});
+            } catch (e) {}
+        }
 
         if (!window.__isTutorialShop) {
             say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
@@ -103,6 +105,7 @@
             acc.data.purchasedPlants.push(p.id);
             acc.emit();
             say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
+            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
             if (window.__game) window.__game.renderSeedBank();
             renderShelf();
             return;
@@ -123,6 +126,7 @@
             acc.emit();
             updateCoins();
             say('ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?');
+            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
             renderShelf();
             if (window.__game) window.__game.renderSeedBank();
         }
