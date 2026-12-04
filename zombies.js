@@ -8,8 +8,6 @@
 
     Game.prototype.spawnZombie = function () {
         if (!this.gameRunning) return;
-        
-        this.audioManager.playSound('zombie');
 
         const row = Math.floor(Math.random() * this.rows);
         const isCone = Math.random() < 0.35;
@@ -58,6 +56,11 @@
                 const enterX = rightCol * this.cellWidth;
                 if (zombie.x <= enterX + this.cellWidth) {
                     zombie.hasEntered = true;
+                    
+                    if (!this.firstZombieEntered) {
+                        this.firstZombieEntered = true;
+                        this.audioManager.playSound('zombie');
+                    }
                 }
             }
 
