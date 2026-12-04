@@ -28,16 +28,18 @@
 
         const ticketImg = document.createElement('img');
         ticketImg.src = drop.img;
-        ticketImg.className = 'sun';
+        ticketImg.className = 'sun'; 
         ticketImg.style.width = '40px';
         ticketImg.style.height = '40px';
+        ticketImg.style.position = 'absolute';
         ticketImg.style.zIndex = '15';
+        ticketImg.style.cursor = 'pointer';
         
-        const startX = zombieX + 10;
-        let startY = 50;
+        let currentX = zombieX;
+        let currentY = 50; 
         
-        ticketImg.style.left = `${startX}px`;
-        ticketImg.style.top = `${startY}px`;
+        ticketImg.style.left = `${currentX}px`;
+        ticketImg.style.top = `${currentY}px`;
         
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
         if (rowElement) {
@@ -60,14 +62,16 @@
             if (window.Account) window.Account.emit();
         });
 
-        let y = startY;
+        const targetY = row * game.cellHeight + game.cellHeight - 40;
+
         const fallInterval = setInterval(() => {
             if (!game.gameRunning) { clearInterval(fallInterval); return; }
-            y += 3;
-            ticketImg.style.top = `${y}px`;
             
-            const maxY = row * game.cellHeight + game.cellHeight - 40;
-            if (y >= maxY) {
+            if (currentY < targetY) {
+                currentY += 4;
+                if (currentY > targetY) currentY = targetY;
+                ticketImg.style.top = `${currentY}px`;
+            } else {
                 clearInterval(fallInterval);
                 setTimeout(() => {
                     if (!isCollected && ticketImg.parentNode) {
