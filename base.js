@@ -173,6 +173,7 @@
             this.gameContainer = document.getElementById('gameContainer');
             this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
             this._scale = 1;
+            this._zoom = 1;
             this.roundTimer = 0;
             this.roundElapsed = 0;
 
@@ -193,20 +194,9 @@
                 progressContainer: document.getElementById('progressContainer'),
                 progressBar: document.getElementById('progressBar'),
                 progressHead: document.getElementById('progressHead'),
-                seeds: {
-                    sunflower: document.getElementById('seedSunflower'),
-                    peashooter: document.getElementById('seedPeashooter'),
-                    egg: document.getElementById('seedEgg'),
-                    ushlepok: document.getElementById('seedUshlepok'),
-                    mina: document.getElementById('seedMina')
-                },
-                cooldowns: {
-                    sunflower: document.getElementById('cooldownSunflower'),
-                    peashooter: document.getElementById('cooldownPeashooter'),
-                    egg: document.getElementById('cooldownEgg'),
-                    ushlepok: document.getElementById('cooldownUshlepok'),
-                    mina: document.getElementById('cooldownMina')
-                }
+                seedBank: document.getElementById('seedBank'),
+                zoomIn: document.getElementById('zoomIn'),
+                zoomOut: document.getElementById('zoomOut')
             };
 
             this.adjustScale();
@@ -221,7 +211,7 @@
             const visualH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
             const scaleX = visualW / 1280;
             const scaleY = visualH / 800;
-            const scale = Math.min(scaleX, scaleY);
+            const scale = Math.min(scaleX, scaleY) * this._zoom;
             this.gameContainer.style.setProperty('--game-scale', scale);
             this._scale = scale;
             requestAnimationFrame(() => {
@@ -339,6 +329,21 @@
             });
         }
 
+        setupZoom() {
+            this.dom.zoomIn.addEventListener('click', () => {
+                if (this._zoom < 1.5) {
+                    this._zoom += 0.1;
+                    this.adjustScale();
+                }
+            });
+            this.dom.zoomOut.addEventListener('click', () => {
+                if (this._zoom > 0.5) {
+                    this._zoom -= 0.1;
+                    this.adjustScale();
+                }
+            });
+        }
+
         setupSplashAndMenu() {
             const splash = this.dom.splashScreen;
             const menu = this.dom.menuOverlay;
@@ -375,6 +380,53 @@
             this.bindEvents();
             this.updateSunDisplay();
             this.setupMusicToggle();
+            this.setupZoom();
+            this.renderSeedBank();
+        }
+
+        renderSeedBank() {
+            const bank = this.dom.seedBank;
+            bank.innerHTML = '';
+            if (!window.Account) return;
+            
+            const purchased = window.Account.data.purchasedPlants;
+            const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
+            
+            plantTypes.forEach(type => {
+                if (!purchased.includes(type)) return;
+                
+                const seed = document.createElement('div');
+                seed.className = 'seed';
+                seed.id = 'seed' + type.charAt(0).toUpperCase() + type.slice(1);
+                seed.dataset.plantType = type;
+                
+                let imgSrc = '';
+                let cost = 0;
+                if (type === 'peashooter') { imgSrc = 'goroxbank.webp'; cost = 100; }
+                if (type === 'sunflower') { imgSrc = 'sunbank.webp'; cost = 50; }
+                if (type === 'ushlepok') { imgSrc = 'ushlepokbank.webp'; cost = 150; }
+                if (type === 'egg') { imgSrc = 'egg.webp'; cost = 50; }
+                if (type === 'mina') { imgSrc = 'mina.webp'; cost = 25; }
+                
+                seed.innerHTML = `
+                    <div class="seed-image"><img src="${imgSrc}" alt="${type}"></div>
+                    <span class="cost">${cost}</span>
+                    <div class="seed-cooldown" id="cooldown${type.charAt(0).toUpperCase() + type.slice(1)}"></div>
+                `;
+                
+                seed.addEventListener('click', () => this.togglePlantSelection(type));
+                bank.appendChild(seed);
+            });
+            
+            this.dom.seeds = {};
+            this.dom.cooldowns = {};
+            plantTypes.forEach(type => {
+                const el = document.getElementById('seed' + type.charAt(0).toUpperCase() + type.slice(1));
+                if (el) this.dom.seeds[type] = el;
+                const cd = document.getElementById('cooldown' + type.charAt(0).toUpperCase() + type.slice(1));
+                if (cd) this.dom.cooldowns[type] = cd;
+            });
+            this.updateSeedButtons();
         }
 
         createLawn() {
@@ -422,12 +474,6 @@
         }
 
         bindEvents() {
-            this.dom.seeds.sunflower.addEventListener('click', () => this.togglePlantSelection('sunflower'));
-            this.dom.seeds.peashooter.addEventListener('click', () => this.togglePlantSelection('peashooter'));
-            this.dom.seeds.egg.addEventListener('click', () => this.togglePlantSelection('egg'));
-            this.dom.seeds.ushlepok.addEventListener('click', () => this.togglePlantSelection('ushlepok'));
-            if (this.dom.seeds.mina) this.dom.seeds.mina.addEventListener('click', () => this.togglePlantSelection('mina'));
-
             this.dom.lawn.addEventListener('click', (e) => {
                 const cell = e.target.closest('.cell');
                 if (cell) this.onCellClick(cell);
@@ -496,24 +542,21 @@
         }
 
         updateSeedButtons() {
-            const { seeds } = this.dom;
+            const seeds = this.dom.seeds || {};
             const sun = this.sunCount;
-            seeds.sunflower.classList.toggle('selected', this.selectedPlant === 'sunflower');
-            seeds.peashooter.classList.toggle('selected', this.selectedPlant === 'peashooter');
-            seeds.egg.classList.toggle('selected', this.selectedPlant === 'egg');
-            seeds.ushlepok.classList.toggle('selected', this.selectedPlant === 'ushlepok');
-            if (seeds.mina) seeds.mina.classList.toggle('selected', this.selectedPlant === 'mina');
-            seeds.sunflower.classList.toggle('disabled', sun < 50 || this.isOnCooldown('sunflower'));
-            seeds.peashooter.classList.toggle('disabled', sun < 100 || this.isOnCooldown('peashooter'));
-            seeds.egg.classList.toggle('disabled', sun < 50 || this.isOnCooldown('egg'));
-            seeds.ushlepok.classList.toggle('disabled', sun < 150 || this.isOnCooldown('ushlepok'));
-            if (seeds.mina) seeds.mina.classList.toggle('disabled', sun < 25 || this.isOnCooldown('mina'));
+            Object.keys(seeds).forEach(type => {
+                const seed = seeds[type];
+                const cost = this.getPlantCost(type);
+                seed.classList.toggle('selected', this.selectedPlant === type);
+                seed.classList.toggle('disabled', sun < cost || this.isOnCooldown(type));
+            });
         }
 
         updateCooldownVisuals() {
             const now = Date.now();
+            const cooldowns = this.dom.cooldowns || {};
             for (const type of ALL_PLANT_TYPES) {
-                const el = this.dom.cooldowns[type];
+                const el = cooldowns[type];
                 if (!el) continue;
                 const remaining = this.plantCooldowns[type] - now;
                 el.style.height = remaining > 0 ? ((remaining / PLANT_COOLDOWNS[type]) * 100) + '%' : '0%';
@@ -653,7 +696,7 @@
             if (!this.dom.progressBar || !this.dom.progressHead) return;
             const pct = Math.min(100, (this.roundElapsed / ROUND_TIME) * 100);
             this.dom.progressBar.style.width = pct + '%';
-            this.dom.progressHead.style.left = pct + '%';
+            this.dom.progressHead.style.right = (100 - pct) + '%';
         }
     }
 
