@@ -17,7 +17,7 @@
         cone_zombie_eat: CONE_ZOMBIE_EAT_URL,
         projectile: 'yshlepak gun.webp',
         mower: 'frisk.webp',
-        sun: 'https://flaticon.com',
+        sun: 'https://cdn-icons-png.flaticon.com/512/2720/2720081.png',
         grass1: 'trava.webp',
         grass2: 'trava2.webp',
         egg: 'egg.webp',
