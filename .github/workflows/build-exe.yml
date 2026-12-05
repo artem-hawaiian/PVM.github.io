@@ -1,0 +1,76 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Скачивание файлов репозитория
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Настройка Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Подготовка проекта Electron
+        shell: pwsh
+        run: |
+          mkdir app
+          cp -r repo/* app/
+          rm -rf app/.github
+          
+          @"
+          const { app, BrowserWindow } = require('electron');
+          app.whenReady().then(() => {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 720,
+              autoHideMenuBar: true,
+              icon: __dirname + '/loil.png'
+            });
+            win.loadFile('index.html');
+          });
+          app.on('window-all-closed', () => app.quit());
+          "@ | Out-File -FilePath app/main.js -Encoding utf8
+
+          @"
+          {
+            "name": "pvm-game",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": {
+              "dist": "electron-builder --win portable"
+            },
+            "build": {
+              "appId": "com.artem.pvm",
+              "productName": "PVM",
+              "win": {
+                "icon": "loil.png",
+                "target": "portable"
+              }
+            }
+          }
+          "@ | Out-File -FilePath app/package.json -Encoding utf8
+
+      - name: Сборка портативного EXE
+        working-directory: ./app
+        run: |
+          npm install electron electron-builder --save-dev
+          npm run dist
+
+      - name: Публикация EXE в релизы
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-exe
+          name: PVM (Windows EXE)
+          files: app/dist/*.exe
