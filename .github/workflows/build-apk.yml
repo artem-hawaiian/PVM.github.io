@@ -5,17 +5,23 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Скачивание файлов репозитория
         uses: actions/checkout@v4
+        with:
+          path: repo
 
       - name: Подготовка папки игры
         run: |
-          mkdir -p www
-          rsync -av --exclude='www' --exclude='.git' --exclude='.github' ./ ./www/
+          mkdir -p app/www
+          cp -r repo/* app/www/
+          rm -rf app/www/.github
 
       - name: Настройка Node.js и Java
         uses: actions/setup-node@v4
@@ -27,16 +33,17 @@ jobs:
           java-version: '17'
 
       - name: Сборка Android-проекта (Capacitor)
+        working-directory: ./app
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "PVM" "com.artem.pvm" --web-dir=www
           npx cap add android
           npx cap sync
 
       - name: Компиляция APK
+        working-directory: ./app/android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -45,5 +52,4 @@ jobs:
         with:
           tag_name: latest-apk
           name: PVM (Android APK)
-          files: android/app/build/outputs/apk/debug/app-debug.apk
- 
+          files: app/android/app/build/outputs/apk/debug/app-debug.apk
