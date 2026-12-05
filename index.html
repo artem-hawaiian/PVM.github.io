@@ -68,7 +68,7 @@
         .loading-screen {
             position: absolute;
             inset: 0;
-            z-index: 3000;
+            z-index: 6000;
             background: #ffffff;
             display: flex;
             flex-direction: column;
@@ -141,7 +141,7 @@
         .splash-screen {
             position: absolute;
             inset: 0;
-            z-index: 2000;
+            z-index: 5500;
             background: #000000;
             display: flex;
             align-items: center;
@@ -1340,11 +1340,11 @@
                 <button class="zoom-btn" id="zoomOut">-</button>
             </div>
 
-            <div class="splash-screen" id="splashScreen">
+            <div class="splash-screen hidden" id="splashScreen">
                 <img class="splash-logo" src="ддщ.webp" alt="Студия">
             </div>
 
-            <div class="menu-overlay" id="menuOverlay">
+            <div class="menu-overlay hidden" id="menuOverlay">
                 <div class="menu-bg"></div>
                 <div class="menu-content">
                     <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
