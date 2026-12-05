@@ -110,32 +110,6 @@
             }, true);
         }
 
-        const backBtn = document.getElementById('shopBackBtn');
-        if (backBtn) {
-            backBtn.addEventListener('click', (e) => {
-                if (!isInShop) return;
-                const purchased2 = window.Account && window.Account.data && window.Account.data.purchasedPlants;
-                if (purchased2 && purchased2.includes('peashooter')) {
-                    isInShop = false;
-                    window.__isTutorialShop = false;
-                    setTimeout(() => {
-                        if (!tutorialFinished) {
-                            currentStep = 5;
-                            if (tut) tut.classList.add('open');
-                            updateTutText(getStepText(currentStep));
-                            if (startBtn) startBtn.style.display = 'block';
-                            if (nextBtn) nextBtn.style.display = 'none';
-                            const closeB = document.getElementById('tutorialSpeechClose');
-                            if (closeB) closeB.style.display = 'flex';
-                        }
-                    }, 150);
-                    return;
-                }
-                e.stopImmediatePropagation();
-                updateShopText("У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО");
-            }, true);
-        }
-
         if (startBtn) {
             startBtn.addEventListener('click', () => {
                 if (!tutorialFinished && currentStep === 5) {
