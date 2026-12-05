@@ -15,16 +15,17 @@
         zombie.src = isCone ? IMAGES.cone_zombie : IMAGES.zombie;
         zombie.className = 'zombie';
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
-        const rowWidth = rowElement.getBoundingClientRect().width;
+        const logicalRowWidth = this.cols * this.cellWidth;
 
-        zombie.style.left = `${rowWidth + (this.cellWidth * 2)}px`;
+        const startX = logicalRowWidth + (this.cellWidth * 2);
+        zombie.style.left = `${startX}px`;
         zombie.style.top = `${this.cellHeight / 2 - 70}px`;
         rowElement.appendChild(zombie);
 
         const zombieObj = {
             id: Date.now() + Math.random(),
             row,
-            x: rowWidth + (this.cellWidth * 2),
+            x: startX,
             hp: isCone ? CONE_HP : ZOMBIE_HP,
             maxHp: isCone ? CONE_HP : ZOMBIE_HP,
             hasCone: isCone,
@@ -56,7 +57,6 @@
                 const enterX = rightCol * this.cellWidth;
                 if (zombie.x <= enterX + this.cellWidth) {
                     zombie.hasEntered = true;
-
                     if (!this.firstZombieEntered) {
                         this.firstZombieEntered = true;
                         this.audioManager.playSound('zombie');
