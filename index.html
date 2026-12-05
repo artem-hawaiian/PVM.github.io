@@ -208,6 +208,27 @@
         .start-btn:hover { transform: scale(1.05); }
         .start-btn:active { transform: scale(0.95); }
 
+        .shop-buttons-row {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .shop-btn {
+            width: 180px;
+            max-width: 55vw;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            margin-top: 0;
+            position: relative;
+            z-index: 5;
+        }
+        .shop-btn:hover { transform: scale(1.05); }
+        .shop-btn:active { transform: scale(0.95); }
+
         .pause-btn {
             position: absolute;
             top: 12px;
@@ -747,18 +768,6 @@
         }
         .account-coins img { width: 16px; height: 16px; object-fit: contain; }
 
-        .shop-btn {
-            width: 180px;
-            max-width: 55vw;
-            cursor: pointer;
-            transition: transform 0.15s ease;
-            margin-top: -20px;
-            position: relative;
-            z-index: 5;
-        }
-        .shop-btn:hover { transform: scale(1.05); }
-        .shop-btn:active { transform: scale(0.95); }
-
         .shop-page {
             position: absolute;
             inset: 0;
@@ -776,7 +785,7 @@
         }
         .shop-page-header {
             position: relative;
-            z-index: 2;
+            z-index: 10;
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -789,7 +798,9 @@
             border: none;
             padding: 0;
             cursor: pointer;
-            display: none;
+            display: block;
+            z-index: 10;
+            pointer-events: auto;
         }
         .shop-page-back img {
             height: 40px;
@@ -1180,7 +1191,7 @@
         }
         .shop2-page-header {
             position: relative;
-            z-index: 2;
+            z-index: 10;
             display: flex;
             align-items: center;
             padding: 10px 16px;
@@ -1192,7 +1203,9 @@
             border: none;
             padding: 0;
             cursor: pointer;
-            display: none;
+            display: block;
+            z-index: 10;
+            pointer-events: auto;
         }
         .shop2-page-back img { height: 40px; width: auto; display: block; }
         .shop2-page-coins {
@@ -1348,8 +1361,10 @@
                 <div class="menu-bg"></div>
                 <div class="menu-content">
                     <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
-                    <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
-                    <img class="shop-btn" src="э.png" alt="Эчпочмак" id="shop2Btn" style="display: none;">
+                    <div class="shop-buttons-row">
+                        <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
+                        <img class="shop-btn" src="э.png" alt="Эчпочмак" id="shop2Btn" style="display: none;">
+                    </div>
                     <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px; display: none;">СБРОСИТЬ ПРОГРЕСС</button>
                 </div>
             </div>
