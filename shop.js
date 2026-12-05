@@ -120,7 +120,7 @@
             }
             return;
         }
-        
+
         if (acc.spendCoins(p.price)) {
             acc.data.purchasedPlants.push(p.id);
             acc.emit();
@@ -146,7 +146,7 @@
             const bought = isBought(acc, p);
             const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
             const poor = p.price !== null && acc.coins < p.price;
-            
+
             let label = 'КУПИТЬ';
             if (bought) label = 'КУПЛЕНО';
             else if (full) label = 'ПОЛНО';
@@ -155,7 +155,7 @@
             const slot = document.createElement('div');
             slot.className = 'shop-slot' + (bought ? ' bought' : '') + (!bought && poor ? ' cant' : '');
             slot.dataset.id = p.id;
-            
+
             let priceHtml = '';
             if (p.price !== null) {
                 priceHtml = `<div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>`;
@@ -173,7 +173,7 @@
                 ${priceHtml}
                 ${buyBtnHtml}
             `;
-            
+
             slot.addEventListener('click', () => {
                 if (bought) {
                     say(p.name.toUpperCase() + '! ЭТО У ТЕБЯ УЖЕ ЕСТЬ.');
