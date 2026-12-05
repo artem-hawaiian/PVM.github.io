@@ -1181,16 +1181,16 @@
             height: 30px;
             transform: translate(50%, -50%);
             z-index: 2;
-        }
+        .game-over-screen {
+    cursor: pointer;
+}
     </style>
 </head>
 <body>
     <div class="game-container" id="gameContainer">
         <div class="game-over-screen hidden" id="gameOverScreen">
-            <img class="game-over-img" src="screen.png" alt="Game Over">
-            <button class="menu-return-btn" onclick="location.reload()">В МЕНЮ</button>
+           <img class="game-over-img" src="screen.png" alt="Game Over">
         </div>
-
         <div class="loading-screen" id="loadingScreen">
             <video class="loading-video" id="loadingVideo" src="hype.webm" autoplay loop muted playsinline></video>
             <div class="loading-progress" id="loadingProgress">0 / 0</div>
