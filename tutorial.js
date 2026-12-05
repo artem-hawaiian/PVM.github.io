@@ -8,22 +8,32 @@
     let echpochmakTutorialActive = false;
 
     window.addEventListener('load', () => {
+        let tries = 0;
         const tryInit = () => {
+            tries++;
             const game = window.__game;
             const loadingEl = document.getElementById('loadingScreen');
             const loadingHidden = loadingEl && loadingEl.classList.contains('hidden');
-            if (window.Account && game && loadingHidden) {
+            const menuEl = document.getElementById('menuOverlay');
+            const menuShown = menuEl && !menuEl.classList.contains('hidden');
+
+            if (window.Account && window.Account.data && game && (loadingHidden || menuShown)) {
                 initTutorial();
-            } else {
-                setTimeout(tryInit, 200);
+                return;
             }
+            if (tries > 300) {
+                initTutorial();
+                return;
+            }
+            setTimeout(tryInit, 200);
         };
         tryInit();
     });
 
     function initTutorial() {
-        if (!window.Account) return;
-        if (window.Account.data.purchasedPlants.includes('peashooter')) {
+        if (!window.Account || !window.Account.data) return;
+        const purchased = window.Account.data.purchasedPlants || [];
+        if (purchased.includes('peashooter')) {
             finishTutorial(true);
             return;
         }
@@ -86,29 +96,25 @@
         if (backBtn) {
             backBtn.addEventListener('click', (e) => {
                 if (!isInShop) return;
-                if (window.Account && !window.Account.data.purchasedPlants.includes('peashooter')) {
-                    e.stopImmediatePropagation();
-                    updateShopText("У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО");
+                const purchased = window.Account && window.Account.data && window.Account.data.purchasedPlants;
+                if (purchased && purchased.includes('peashooter')) {
+                    isInShop = false;
+                    window.__isTutorialShop = false;
+                    setTimeout(() => {
+                        if (!tutorialFinished) {
+                            currentStep = 5;
+                            if (tut) tut.classList.add('open');
+                            updateTutText(getStepText(currentStep));
+                            if (startBtn) startBtn.style.display = 'block';
+                            if (nextBtn) nextBtn.style.display = 'none';
+                            const closeB = document.getElementById('tutorialSpeechClose');
+                            if (closeB) closeB.style.display = 'flex';
+                        }
+                    }, 150);
                     return;
                 }
-
                 e.stopImmediatePropagation();
-                isInShop = false;
-                window.__isTutorialShop = false;
-
-                setTimeout(() => {
-                    if (window.Shop) window.Shop.close();
-
-                    if (!tutorialFinished) {
-                        currentStep = 5;
-                        if (tut) tut.classList.add('open');
-                        updateTutText(getStepText(currentStep));
-                        if (startBtn) startBtn.style.display = 'block';
-                        if (nextBtn) nextBtn.style.display = 'none';
-                        const closeB = document.getElementById('tutorialSpeechClose');
-                        if (closeB) closeB.style.display = 'flex';
-                    }
-                }, 100);
+                updateShopText("У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО");
             }, true);
         }
 
@@ -159,13 +165,14 @@
         const tut = document.getElementById('tutorialOverlay');
         if (tut) tut.classList.remove('open');
         tutorialFinished = true;
-
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
         const shop2Btn = document.getElementById('shop2Btn');
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
-        if (shop2Btn && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
+        const wins = (window.Account && window.Account.data && window.Account.data.totalWins) || 0;
+        const hasEchpochmak = window.Account && window.Account.data && window.Account.data.purchasedPlants && window.Account.data.purchasedPlants.includes('echpochmak');
+        if (shop2Btn && (wins >= 3 || hasEchpochmak)) {
             shop2Btn.style.display = 'block';
         }
     }
@@ -177,14 +184,16 @@
         const shop2Btn = document.getElementById('shop2Btn');
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
-        if (shop2Btn && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
+        const wins = (window.Account && window.Account.data && window.Account.data.totalWins) || 0;
+        const hasEchpochmak = window.Account && window.Account.data && window.Account.data.purchasedPlants && window.Account.data.purchasedPlants.includes('echpochmak');
+        if (shop2Btn && (wins >= 3 || hasEchpochmak)) {
             shop2Btn.style.display = 'block';
         }
     }
 
     function startEchpochmakTutorial() {
         if (echpochmakTutorialActive) return;
-        if (!window.Account) return;
+        if (!window.Account || !window.Account.data) return;
         if (window.Account.data.purchasedPlants.includes('echpochmak')) return;
         echpochmakTutorialActive = true;
         window.__isEchpochmakTutorial = true;
