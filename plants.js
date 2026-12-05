@@ -15,34 +15,64 @@
     const USHLEPOK_SHOOT_DAMAGE = window.USHLEPOK_SHOOT_DAMAGE;
     const USHLEPOK_RANGE_CELLS = window.USHLEPOK_RANGE_CELLS;
 
+    function getUpgrades() {
+        if (window.Account && window.Account.data && window.Account.data.upgrades) {
+            return window.Account.data.upgrades;
+        }
+        return { damage: {}, health: {}, cooldown: 0, chew: 0, boom: 0 };
+    }
+
+    function getDamageBonus(type) {
+        const up = getUpgrades();
+        return (up.damage && up.damage[type]) ? up.damage[type] : 0;
+    }
+
+    function getHealthBonus(type) {
+        const up = getUpgrades();
+        return (up.health && up.health[type]) ? up.health[type] : 0;
+    }
+
+    function getChewReduction() {
+        const up = getUpgrades();
+        return Math.min(0.6, (up.chew || 0) * 0.15);
+    }
+
+    function getBoomLevel() {
+        const up = getUpgrades();
+        return up.boom || 0;
+    }
+
     Game.prototype.plantOnCell = function (row, col, type) {
         const cell = this.dom.lawn.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
         const plant = document.createElement('img');
         let imgSrc;
         let plantData;
 
+        const dmgBonus = getDamageBonus(type);
+        const hpBonus = getHealthBonus(type);
+
         if (type === 'sunflower') {
             imgSrc = IMAGES.sunflower;
-            plantData = { type: 'sunflower', element: plant, lastShot: 0, lastSun: Date.now(), hp: 100, firstSunDelay: 5000 + Math.random() * 2000, firstSunDone: false, isShooting: false, row, col };
+            plantData = { type: 'sunflower', element: plant, lastShot: 0, lastSun: Date.now(), hp: 100 + hpBonus, maxHp: 100 + hpBonus, firstSunDelay: 5000 + Math.random() * 2000, firstSunDone: false, isShooting: false, row, col, dmgBonus };
         } else if (type === 'peashooter') {
             imgSrc = IMAGES.peashooter;
             plant.onerror = function () { this.src = IMAGES.peashooter_fallback; };
-            plantData = { type: 'peashooter', element: plant, lastShot: 0, lastSun: Date.now(), hp: 100, firstSunDelay: 0, firstSunDone: true, isShooting: false, row, col, originalSrc: imgSrc };
+            plantData = { type: 'peashooter', element: plant, lastShot: 0, lastSun: Date.now(), hp: 100 + hpBonus, maxHp: 100 + hpBonus, firstSunDelay: 0, firstSunDone: true, isShooting: false, row, col, originalSrc: imgSrc, dmgBonus };
         } else if (type === 'egg') {
             const isKrumi = Math.random() < EGG_KRUMI_CHANCE;
             imgSrc = isKrumi ? IMAGES.krumi1 : IMAGES.egg;
-            plantData = { type: 'egg', element: plant, lastShot: 0, lastSun: Date.now(), hp: 4000, maxHp: 4000, firstSunDelay: 0, firstSunDone: true, isShooting: false, phase: 1, row, col, isKrumi };
+            plantData = { type: 'egg', element: plant, lastShot: 0, lastSun: Date.now(), hp: 4000 + hpBonus, maxHp: 4000 + hpBonus, firstSunDelay: 0, firstSunDone: true, isShooting: false, phase: 1, row, col, isKrumi, dmgBonus };
         } else if (type === 'ushlepok') {
             imgSrc = IMAGES.ushlepok_idle;
             plantData = {
-                type: 'ushlepok', element: plant, hp: 300, maxHp: 300, row, col,
-                state: 'idle', chewEndTime: 0, originalSrc: imgSrc
+                type: 'ushlepok', element: plant, hp: 300 + hpBonus, maxHp: 300 + hpBonus, row, col,
+                state: 'idle', chewEndTime: 0, originalSrc: imgSrc, dmgBonus
             };
         } else if (type === 'mina') {
             imgSrc = IMAGES.mina_sleep;
             plantData = {
-                type: 'mina', element: plant, hp: MINA_HP, maxHp: MINA_HP, row, col,
-                armed: false, armTime: Date.now() + MINA_ARM_TIME, exploded: false
+                type: 'mina', element: plant, hp: MINA_HP + hpBonus, maxHp: MINA_HP + hpBonus, row, col,
+                armed: false, armTime: Date.now() + MINA_ARM_TIME, exploded: false, dmgBonus
             };
         }
 
@@ -152,7 +182,7 @@
             projectile.style.top = `${centerY - 14}px`;
             const rowElement = document.querySelector(`.row[data-row="${row}"]`);
             rowElement.appendChild(projectile);
-            const projectileObj = { row, x: centerX, element: projectile, active: true };
+            const projectileObj = { row, x: centerX, element: projectile, active: true, damage: 20 + (plantData.dmgBonus || 0) };
             this.projectiles.push(projectileObj);
 
             const interval = setInterval(() => {
@@ -165,7 +195,7 @@
                         projectileObj.element.remove();
                         this.audioManager.playSound('hit');
                         this.flashElement(zombie.element, 'flash-white', 300);
-                        this.damageZombie(zombie, 20);
+                        this.damageZombie(zombie, projectileObj.damage);
                     }
                 });
                 if (projectileObj.x > 1300) {
@@ -200,7 +230,7 @@
             projectile.style.top = `${centerY - 14}px`;
             const rowElement = document.querySelector(`.row[data-row="${row}"]`);
             rowElement.appendChild(projectile);
-            const projectileObj = { row, x: centerX, element: projectile, active: true };
+            const projectileObj = { row, x: centerX, element: projectile, active: true, damage: USHLEPOK_SHOOT_DAMAGE + (plantData.dmgBonus || 0) };
             this.projectiles.push(projectileObj);
 
             const interval = setInterval(() => {
@@ -213,7 +243,7 @@
                         projectileObj.element.remove();
                         this.audioManager.playSound('hit');
                         this.flashElement(zombie.element, 'flash-white', 300);
-                        this.damageZombie(zombie, USHLEPOK_SHOOT_DAMAGE);
+                        this.damageZombie(zombie, projectileObj.damage);
                     }
                 });
                 if (projectileObj.x > 1300) {
@@ -228,6 +258,8 @@
 
     Game.prototype.checkUshlepoks = function () {
         const now = Date.now();
+        const chewReduction = getChewReduction();
+        const chewTime = USHLEPOK_CHEW_TIME * (1 - chewReduction);
         for (let r = 0; r < this.rows; r++) {
             for (let c = 0; c < this.cols; c++) {
                 const plant = this.plants[r][c];
@@ -257,7 +289,7 @@
                                 }
                                 plant.state = 'chew';
                                 plant.element.src = IMAGES.ushlepok_chew;
-                                plant.chewEndTime = Date.now() + USHLEPOK_CHEW_TIME;
+                                plant.chewEndTime = Date.now() + chewTime;
                             }, USHLEPOK_BITE_TIME);
                             break;
                         }
@@ -333,20 +365,37 @@
 
         this.audioManager.playSound('boom');
 
+        const boomLevel = getBoomLevel();
+        const dmgBonus = mina.dmgBonus || 0;
+        const baseDmg = MINA_DAMAGE + dmgBonus;
+        const secondDmg = MINA_DAMAGE_SECOND + dmgBonus;
+
+        let offsets;
+        if (boomLevel >= 2) {
+            offsets = [[0,0],[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+        } else if (boomLevel >= 1) {
+            offsets = [[0,0],[-1,0],[1,0],[0,-1],[0,1]];
+        } else {
+            offsets = [[0,0],[-1,0],[1,0]];
+        }
+
         const hitZombies = (damage) => {
             this.zombies.slice().forEach(zombie => {
                 if (!zombie.alive || zombie.row !== row) return;
                 const zombieCol = Math.floor(zombie.x / this.cellWidth);
-                if (zombieCol === col || zombieCol === col - 1 || zombieCol === col + 1) {
-                    this.damageZombie(zombie, damage);
+                for (const [dr, dc] of offsets) {
+                    if (zombieCol === col + dc) {
+                        this.damageZombie(zombie, damage);
+                        break;
+                    }
                 }
             });
         };
 
-        hitZombies(MINA_DAMAGE);
+        hitZombies(baseDmg);
         this.timeouts.push(setTimeout(() => {
             if (!this.gameRunning) return;
-            hitZombies(MINA_DAMAGE_SECOND);
+            hitZombies(secondDmg);
         }, MINA_SECOND_HIT_DELAY));
 
         if (mina.element && mina.element.parentNode) mina.element.remove();
@@ -356,13 +405,17 @@
 
     Game.prototype.checkMinas = function () {
         const now = Date.now();
+        const boomLevel = getBoomLevel();
+        const armReduction = boomLevel >= 3 ? 0.5 : 1;
         for (let r = 0; r < this.rows; r++) {
             for (let c = 0; c < this.cols; c++) {
                 const mina = this.plants[r][c];
                 if (!mina || mina.type !== 'mina' || mina.exploded) continue;
 
                 if (!mina.armed) {
-                    if (now >= mina.armTime) {
+                    const armTime = mina.armStartTime || (mina.armTime - MINA_ARM_TIME * armReduction);
+                    if (!mina.armStartTime) mina.armStartTime = armTime;
+                    if (now >= mina.armStartTime + MINA_ARM_TIME * armReduction) {
                         mina.armed = true;
                         mina.element.src = IMAGES.mina_armed;
                         mina.element.classList.remove('mina-sleep');
