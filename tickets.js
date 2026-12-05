@@ -19,7 +19,7 @@
 
     function onZombieKilled(row, zombieX) {
         if (window.Account) window.Account.addKill();
-        
+
         const drop = rollDrop();
         if (!drop) return null;
 
@@ -32,19 +32,19 @@
 
         const ticketImg = document.createElement('img');
         ticketImg.src = drop.img;
-        ticketImg.className = 'sun'; 
+        ticketImg.className = 'sun';
         ticketImg.style.width = '45px';
         ticketImg.style.height = '45px';
         ticketImg.style.position = 'absolute';
         ticketImg.style.zIndex = '15';
         ticketImg.style.cursor = 'pointer';
-        
+
         const currentX = Math.max(20, zombieX);
-        const currentY = (game.cellHeight / 2) - 22; 
-        
+        const currentY = (game.cellHeight / 2) - 22;
+
         ticketImg.style.left = `${currentX}px`;
         ticketImg.style.top = `${currentY}px`;
-        
+
         const rowElement = document.querySelector(`.row[data-row="${row}"]`);
         if (rowElement) {
             rowElement.appendChild(ticketImg);
@@ -62,16 +62,16 @@
         });
 
         let isCollected = false;
-        
+
         ticketImg.addEventListener('click', (e) => {
             e.stopPropagation();
             if (isCollected) return;
             isCollected = true;
             blinkAnim.cancel();
-            
+
             if (window.Account) window.Account.addCoins(drop.tickets);
             if (game.audioManager) game.audioManager.playSound('coin');
-            
+
             ticketImg.remove();
             if (window.Account) window.Account.emit();
         });
