@@ -303,7 +303,7 @@
                 setTimeout(() => {
                     this.dom.loadingScreen.classList.add('hidden');
                     this.setupSplashAndMenu();
-                }, 400);
+                }, 1200);
             };
             if (total === 0) { finish(); return; }
             const checkDone = () => { if (perFile.every(f => f.done)) finish(); };
@@ -417,13 +417,8 @@
             setTimeout(() => {
                 splash.classList.add('hidden');
                 menu.classList.remove('hidden');
-                const startB = document.getElementById('startBtn');
-                const shopB = document.getElementById('shopBtn');
-                const shop2B = document.getElementById('shop2Btn');
-                if (startB) startB.style.display = 'block';
-                if (shopB) shopB.style.display = 'block';
-                if (shop2B && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
-                    shop2B.style.display = 'block';
+                if (window.Tutorial && window.Tutorial.refreshButtons) {
+                    window.Tutorial.refreshButtons();
                 }
                 this.audioManager.playMenuMusic();
             }, 2000);
@@ -896,13 +891,8 @@
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
             if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'none';
             this.dom.menuOverlay.classList.remove('hidden');
-            const startBtn = document.getElementById('startBtn');
-            const shopBtn = document.getElementById('shopBtn');
-            const shop2Btn = document.getElementById('shop2Btn');
-            if (startBtn) startBtn.style.display = 'block';
-            if (shopBtn) shopBtn.style.display = 'block';
-            if (shop2Btn && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
-                shop2Btn.style.display = 'block';
+            if (window.Tutorial && window.Tutorial.refreshButtons) {
+                window.Tutorial.refreshButtons();
             }
             this.audioManager.playMenuMusic();
         }
