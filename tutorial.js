@@ -170,16 +170,21 @@
     }
 
     function refreshButtons() {
-        if (!tutorialFinished) return;
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
         const shop2Btn = document.getElementById('shop2Btn');
-        if (startBtn) startBtn.style.display = 'block';
-        if (shopBtn) shopBtn.style.display = 'block';
-        const wins = (window.Account && window.Account.data && window.Account.data.totalWins) || 0;
-        const hasEchpochmak = window.Account && window.Account.data && window.Account.data.purchasedPlants && window.Account.data.purchasedPlants.includes('echpochmak');
-        if (shop2Btn && (wins >= 3 || hasEchpochmak)) {
-            shop2Btn.style.display = 'block';
+        const purchased = window.Account && window.Account.data && window.Account.data.purchasedPlants;
+        const hasPeashooter = purchased && purchased.includes('peashooter');
+        const tutEl = document.getElementById('tutorialOverlay');
+        const tutActive = tutEl && tutEl.classList.contains('open');
+        if (tutorialFinished || (hasPeashooter && !tutActive)) {
+            if (startBtn) startBtn.style.display = 'block';
+            if (shopBtn) shopBtn.style.display = 'block';
+            const wins = (window.Account && window.Account.data && window.Account.data.totalWins) || 0;
+            const hasEchpochmak = purchased && purchased.includes('echpochmak');
+            if (shop2Btn && (wins >= 3 || hasEchpochmak)) {
+                shop2Btn.style.display = 'block';
+            }
         }
     }
 
