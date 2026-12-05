@@ -14,17 +14,20 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
         body {
             background: #000000;
-            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: 'Arial', sans-serif;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
-            padding: 0;
             position: fixed;
             inset: 0;
             touch-action: none;
@@ -32,6 +35,15 @@
             overscroll-behavior: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+        }
+
+        .game-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
 
         .game-container {
@@ -148,7 +160,7 @@
         .menu-overlay {
             position: absolute;
             inset: 0;
-            z-index: 1000;
+            z-index: 4500;
             background: #0a0a0a;
             display: flex;
             flex-direction: column;
@@ -195,7 +207,6 @@
             outline: none;
             background: transparent;
             padding: 0;
-            display: none;
         }
         .start-btn:hover {
             transform: scale(1.05);
@@ -774,7 +785,6 @@
             max-width: 55vw;
             cursor: pointer;
             transition: transform 0.15s ease;
-            display: none;
             margin-top: -20px;
             position: relative;
             z-index: 5;
@@ -1175,122 +1185,124 @@
     </style>
 </head>
 <body>
-    <div class="game-container" id="gameContainer">
-        <div class="game-over-screen hidden" id="gameOverScreen">
-            <img class="game-over-img" src="screen.png" alt="Game Over">
-        </div>
-
-        <div class="loading-screen" id="loadingScreen">
-            <video class="loading-video" id="loadingVideo" src="hype.webm" autoplay loop muted playsinline></video>
-            <div class="loading-progress" id="loadingProgress">0 / 0</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill" id="loadingBarFill"></div>
-                <img class="loading-zombie" id="loadingZombie" src="kvasake walk.gif" alt="">
+    <div class="game-wrapper">
+        <div class="game-container" id="gameContainer">
+            <div class="game-over-screen hidden" id="gameOverScreen">
+                <img class="game-over-img" src="screen.png" alt="Game Over">
             </div>
-            <div class="loading-file" id="loadingFile">Подготовка…</div>
-        </div>
-        
-        <div class="pause-btn" id="pauseBtn" title="Пауза">
-            <img src="пауза.png" alt="Пауза">
-        </div>
-        <div class="zoom-controls">
-            <button class="zoom-btn" id="zoomIn">+</button>
-            <button class="zoom-btn" id="zoomOut">-</button>
-        </div>
-        
-        <div class="splash-screen" id="splashScreen">
-            <img class="splash-logo" src="ддщ.webp" alt="Студия">
-        </div>
-        
-        <div class="menu-overlay" id="menuOverlay">
-            <div class="menu-bg"></div>
-            <div class="menu-content">
-                <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
-                <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
-                <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px; display: none;">СБРОСИТЬ ПРОГРЕСС</button>
-            </div>
-        </div>
 
-        <div class="tutorial-overlay" id="tutorialOverlay">
-            <img class="tutorial-zheka" src="10317.gif" alt="Жека">
-            <div class="tutorial-speech" id="tutorialSpeech">
-                <button class="tutorial-speech-close" id="tutorialSpeechClose">×</button>
-                <div class="tutorial-speech-text" id="tutorialSpeechText"></div>
-                <button class="tutorial-speech-next" id="tutorialSpeechNext">Дальше</button>
+            <div class="loading-screen" id="loadingScreen">
+                <video class="loading-video" id="loadingVideo" src="hype.webm" autoplay loop muted playsinline></video>
+                <div class="loading-progress" id="loadingProgress">0 / 0</div>
+                <div class="loading-bar-wrap">
+                    <div class="loading-bar-fill" id="loadingBarFill"></div>
+                    <img class="loading-zombie" id="loadingZombie" src="kvasake walk.gif" alt="">
+                </div>
+                <div class="loading-file" id="loadingFile">Подготовка…</div>
             </div>
-        </div>
-
-        <div class="shop-page" id="shopPage">
-            <div class="shop-page-bg"></div>
-            <div class="shop-page-header">
-                <button class="shop-page-back" id="shopBackBtn">
-                    <img src="exit.png" alt="Выход">
-                </button>
-                <div class="shop-page-coins">
-                    <img src="gifmoney.png" alt="">
-                    <span id="shopCoins">0</span>
+            
+            <div class="pause-btn" id="pauseBtn" title="Пауза">
+                <img src="пауза.png" alt="Пауза">
+            </div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomIn">+</button>
+                <button class="zoom-btn" id="zoomOut">-</button>
+            </div>
+            
+            <div class="splash-screen" id="splashScreen">
+                <img class="splash-logo" src="ддщ.webp" alt="Студия">
+            </div>
+            
+            <div class="menu-overlay" id="menuOverlay">
+                <div class="menu-bg"></div>
+                <div class="menu-content">
+                    <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
+                    <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
+                    <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px; display: none;">СБРОСИТЬ ПРОГРЕСС</button>
                 </div>
             </div>
-            <div class="shop-page-body">
-                <div class="shop-bank" id="shopBank"></div>
-                <div class="shop-zheka-col">
-                    <div class="shop-speech" id="shopSpeech">
-                        <div class="tutorial-speech-text" id="shopSpeechText"></div>
-                        <button class="tutorial-speech-next" id="shopSpeechNext" style="display: none;">Дальше</button>
+
+            <div class="tutorial-overlay" id="tutorialOverlay">
+                <img class="tutorial-zheka" src="10317.gif" alt="Жека">
+                <div class="tutorial-speech" id="tutorialSpeech">
+                    <button class="tutorial-speech-close" id="tutorialSpeechClose">×</button>
+                    <div class="tutorial-speech-text" id="tutorialSpeechText"></div>
+                    <button class="tutorial-speech-next" id="tutorialSpeechNext">Дальше</button>
+                </div>
+            </div>
+
+            <div class="shop-page" id="shopPage">
+                <div class="shop-page-bg"></div>
+                <div class="shop-page-header">
+                    <button class="shop-page-back" id="shopBackBtn">
+                        <img src="exit.png" alt="Выход">
+                    </button>
+                    <div class="shop-page-coins">
+                        <img src="gifmoney.png" alt="">
+                        <span id="shopCoins">0</span>
                     </div>
-                    <img class="shop-zheka" id="shopZheka" src="10317.gif" alt="Жека">
+                </div>
+                <div class="shop-page-body">
+                    <div class="shop-bank" id="shopBank"></div>
+                    <div class="shop-zheka-col">
+                        <div class="shop-speech" id="shopSpeech">
+                            <div class="tutorial-speech-text" id="shopSpeechText"></div>
+                            <button class="tutorial-speech-next" id="shopSpeechNext" style="display: none;">Дальше</button>
+                        </div>
+                        <img class="shop-zheka" id="shopZheka" src="10317.gif" alt="Жека">
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="top-bar">
-            <div class="sun-meter">
-                <div class="sun-orb">
-                    <img src="https://cdn-icons-png.flaticon.com/512/2720/2720081.png" alt="Солнце">
+            <div class="top-bar">
+                <div class="sun-meter">
+                    <div class="sun-orb">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2720/2720081.png" alt="Солнце">
+                    </div>
+                    <div class="sun-count-wrapper">
+                        <span id="sunCount">150</span>
+                    </div>
                 </div>
-                <div class="sun-count-wrapper">
-                    <span id="sunCount">150</span>
+                <div class="seed-bank" id="seedBank">
                 </div>
             </div>
-            <div class="seed-bank" id="seedBank">
+            <div class="lawn-container">
+                <div class="lawn" id="lawn"></div>
             </div>
-        </div>
-        <div class="lawn-container">
-            <div class="lawn" id="lawn"></div>
-        </div>
 
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar" id="progressBar"></div>
-            <img class="progress-head" id="progressHead" src="loil.png" alt="Head">
-        </div>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+                <img class="progress-head" id="progressHead" src="loil.png" alt="Head">
+            </div>
 
-        <div class="pause-menu" id="pauseMenu">
-            <div class="pause-menu-bg"></div>
-            <div class="pause-menu-content">
-                <button class="pause-menu-btn" id="resumeBtn">
-                    <img src="exit.png" alt="Продолжить">
-                </button>
-                
-                <div class="pause-menu-item">
-                    <span class="pause-menu-label">МУЗЫКА</span>
-                    <button class="pause-menu-btn" id="musicToggleBtn">
-                        <img id="musicToggleImg" src="дада.png" alt="Музыка">
+            <div class="pause-menu" id="pauseMenu">
+                <div class="pause-menu-bg"></div>
+                <div class="pause-menu-content">
+                    <button class="pause-menu-btn" id="resumeBtn">
+                        <img src="exit.png" alt="Продолжить">
+                    </button>
+                    
+                    <div class="pause-menu-item">
+                        <span class="pause-menu-label">МУЗЫКА</span>
+                        <button class="pause-menu-btn" id="musicToggleBtn">
+                            <img id="musicToggleImg" src="дада.png" alt="Музыка">
+                        </button>
+                    </div>
+
+                    <div class="pause-menu-item">
+                        <span class="pause-menu-label">ЗВУКИ</span>
+                        <button class="pause-menu-btn" id="soundToggleBtn">
+                            <img id="soundToggleImg" src="дада.png" alt="Звуки">
+                        </button>
+                    </div>
+
+                    <button class="pause-menu-btn" id="resetProgressBtnPause" style="margin-top: 10px;">
+                        <img src="сброс.png" alt="Сброс прогресса">
                     </button>
                 </div>
-
-                <div class="pause-menu-item">
-                    <span class="pause-menu-label">ЗВУКИ</span>
-                    <button class="pause-menu-btn" id="soundToggleBtn">
-                        <img id="soundToggleImg" src="дада.png" alt="Звуки">
-                    </button>
-                </div>
-
-                <button class="pause-menu-btn" id="resetProgressBtnPause" style="margin-top: 10px;">
-                    <img src="сброс.png" alt="Сброс прогресса">
-                </button>
             </div>
-        </div>
 
+        </div>
     </div>
     <img class="ghost-plant" id="ghostPlant" style="display: none;" alt="">
 
