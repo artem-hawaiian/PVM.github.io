@@ -32,6 +32,24 @@
 
     function initTutorial() {
         if (!window.Account || !window.Account.data) return;
+
+        const pendingEchpochmak = localStorage.getItem('pendingEchpochmakTutorial');
+        if (pendingEchpochmak === '1' && !window.Account.data.purchasedPlants.includes('echpochmak')) {
+            localStorage.removeItem('pendingEchpochmakTutorial');
+            finishTutorial(true);
+            const tryStartEchpochmak = () => {
+                const menuEl = document.getElementById('menuOverlay');
+                const menuShown = menuEl && !menuEl.classList.contains('hidden');
+                if (menuShown) {
+                    startEchpochmakTutorial();
+                    return;
+                }
+                setTimeout(tryStartEchpochmak, 200);
+            };
+            setTimeout(tryStartEchpochmak, 500);
+            return;
+        }
+
         const purchased = window.Account.data.purchasedPlants || [];
         if (purchased.includes('peashooter')) {
             finishTutorial(true);
@@ -96,8 +114,8 @@
         if (backBtn) {
             backBtn.addEventListener('click', (e) => {
                 if (!isInShop) return;
-                const purchased = window.Account && window.Account.data && window.Account.data.purchasedPlants;
-                if (purchased && purchased.includes('peashooter')) {
+                const purchased2 = window.Account && window.Account.data && window.Account.data.purchasedPlants;
+                if (purchased2 && purchased2.includes('peashooter')) {
                     isInShop = false;
                     window.__isTutorialShop = false;
                     setTimeout(() => {
