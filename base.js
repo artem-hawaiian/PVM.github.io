@@ -159,6 +159,7 @@
             const sound = this.sounds[soundKey];
             if (sound) {
                 sound.currentTime = 0;
+                if (soundKey === 'zombie') sound.volume = 1.0;
                 sound.play().catch(() => {});
             }
         }
@@ -204,6 +205,10 @@
             this.spawnTimeout = null;
             this._gameOverTimeout = null;
             this.toolCooldowns = { shovel: 0, brick: 0 };
+            this.currentRound = 1;
+            this.mainWaveZombies = TOTAL_ZOMBIES;
+            this.bonusWaveZombies = 0;
+            this.bonusWaveSpawned = false;
 
             this.dom = {
                 ghostPlant: document.getElementById('ghostPlant'),
@@ -272,7 +277,7 @@
                 'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
                 'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png',
                 'э.png', 'эчпочмак.gif', 'damage up.png', 'heath up.png', 'cooldown up.png',
-                'amamam up.png', 'boom up.png', 'лопата.png', 'кирпич.png', 'shop2 button.png'
+                'amamam up.png', 'boom up.png', 'лопата.png', 'кирпич.png', 'shop2 button.png', '3shop.mp3'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -941,18 +946,31 @@
             this.killedZombies = 0;
             this.firstZombieEntered = false;
             this.toolCooldowns = { shovel: 0, brick: 0 };
+            this.bonusWaveSpawned = false;
             this.recalcCellSize();
             const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
-            this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
+            this.currentRound = currentRound;
+
+            if (currentRound >= 3) {
+                this.mainWaveZombies = 10;
+                this.bonusWaveZombies = 10;
+                this.totalZombies = this.mainWaveZombies + this.bonusWaveZombies;
+            } else {
+                this.mainWaveZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
+                this.bonusWaveZombies = 0;
+                this.totalZombies = this.mainWaveZombies;
+            }
+
             if (this.dom.progressContainer) this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
+
             const spawnNext = () => {
                 if (!this.gameRunning) return;
                 if (this.isPaused) {
                     this.spawnTimeout = setTimeout(spawnNext, 1000);
                     return;
                 }
-                if (this.spawnedZombies >= this.totalZombies) return;
+                if (this.spawnedZombies >= this.mainWaveZombies) return;
                 this.spawnZombie();
                 this.spawnedZombies++;
                 const minDelay = Math.max(1500, 3000 - (currentRound - 1) * 250);
@@ -960,8 +978,10 @@
                 this.spawnTimeout = setTimeout(spawnNext, nextDelay);
             };
             this.spawnTimeout = setTimeout(spawnNext, 20000);
+
             const sunInterval = setInterval(() => { if (this.gameRunning && !this.isPaused) this.spawnSun(); }, 5000);
             this.intervals.push(sunInterval);
+
             const gameLoop = setInterval(() => {
                 if (!this.gameRunning || this.isPaused) return;
                 this.checkPeashooters();
@@ -976,13 +996,92 @@
 
         updateProgressBar() {
             if (!this.dom.progressBar || !this.dom.progressHead) return;
-            const killPct = (this.killedZombies / this.totalZombies) * 100;
-            const pct = Math.min(100, killPct);
+            let pct;
+            if (this.currentRound >= 3 && this.bonusWaveZombies > 0) {
+                if (this.killedZombies < this.mainWaveZombies) {
+                    pct = (this.killedZombies / this.mainWaveZombies) * 80;
+                } else {
+                    const bonusKilled = this.killedZombies - this.mainWaveZombies;
+                    pct = 80 + (bonusKilled / this.bonusWaveZombies) * 20;
+                }
+            } else {
+                pct = (this.killedZombies / this.totalZombies) * 100;
+            }
+            pct = Math.min(100, pct);
             this.dom.progressBar.style.width = pct + '%';
             this.dom.progressHead.style.right = pct + '%';
+
+            if (this.currentRound >= 3 && !this.bonusWaveSpawned && this.killedZombies >= this.mainWaveZombies) {
+                this.bonusWaveSpawned = true;
+                this.spawnBonusWave();
+            }
+
             if (pct >= 100 && !this.roundWon && this.gameRunning) {
                 this.winGame();
             }
+        }
+
+        spawnBonusWave() {
+            const rows = this.rows;
+            const totalBonus = this.bonusWaveZombies;
+            const perRow = Math.floor(totalBonus / rows);
+            const extra = totalBonus % rows;
+            const rowPlan = [];
+            for (let r = 0; r < rows; r++) {
+                rowPlan.push(perRow + (r < extra ? 1 : 0));
+            }
+
+            const spawnOne = () => {
+                if (!this.gameRunning) return;
+                let rowToSpawn = -1;
+                for (let r = 0; r < rows; r++) {
+                    if (rowPlan[r] > 0) {
+                        rowToSpawn = r;
+                        rowPlan[r]--;
+                        break;
+                    }
+                }
+                if (rowToSpawn === -1) return;
+                this.spawnZombieAtRow(rowToSpawn);
+                this.spawnedZombies++;
+                if (rowPlan.some(c => c > 0)) {
+                    setTimeout(spawnOne, 800 + Math.random() * 1200);
+                }
+            };
+            spawnOne();
+        }
+
+        spawnZombieAtRow(row) {
+            if (!this.gameRunning) return;
+            const isCone = Math.random() < 0.35;
+            const zombie = document.createElement('img');
+            zombie.src = isCone ? IMAGES.cone_zombie : IMAGES.zombie;
+            zombie.className = 'zombie';
+            const rowElement = document.querySelector(`.row[data-row="${row}"]`);
+            if (!rowElement) return;
+            const logicalRowWidth = this.cols * this.cellWidth;
+            const startX = logicalRowWidth + (this.cellWidth * 2);
+            zombie.style.left = `${startX}px`;
+            zombie.style.top = `${this.cellHeight / 2 - 70}px`;
+            rowElement.appendChild(zombie);
+
+            const zombieObj = {
+                id: Date.now() + Math.random(),
+                row,
+                x: startX,
+                hp: isCone ? CONE_HP : ZOMBIE_HP,
+                maxHp: isCone ? CONE_HP : ZOMBIE_HP,
+                hasCone: isCone,
+                element: zombie,
+                alive: true,
+                speed: 0.67,
+                eating: false,
+                damageInterval: null,
+                eatingPlantCol: -1,
+                hasEntered: false
+            };
+            this.zombies.push(zombieObj);
+            this.moveZombie(zombieObj);
         }
     }
 
