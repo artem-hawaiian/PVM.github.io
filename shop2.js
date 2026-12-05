@@ -2,12 +2,30 @@
     'use strict';
 
     const ECHPOCHMAK_FRAZY = [
-        'Привет, я эчпочмак. Тут улучшения и предметы.',
-        'Хочешь стать сильнее? Купи карточку.',
-        'У меня всё честно, без обмана.',
-        'Лопата помогает убрать растение. Кирпич бьёт зомби.',
-        'Улучшения работают на всё поле.',
-        'Не забудь про мину. Ей тоже можно помочь.'
+        'Чё тыкаешь? Сигарета упадёт.',
+        'Я курю не только табак))',
+        'Эх, раньше торговля шла лучше, люди покупали, а не просто смотрели',
+        'Иногда нужно знать когда остановится… ',
+        'За столь долгое время я понял одну истину: счастье не в деньгах, а в их количестве ',
+        'Помню я потушил сигарету о бомжа, так я и познакомился с Лёхой NO.13',
+        'Сигареты это вредно? Не переживай, там растения…',
+        'БУЭЭ… извини',
+        'Эта сила в трёх углах, с мягкой корочкой в руках…',
+        'Они убили кенни!',
+        'Зачем нужен психолог если можно прости 30км под рэп?',
+        'Жизненный опыт из книг не подцепишь',
+        'Айоу, чё-кого, сучара?',
+        'Лишь утратив всё до конца, мы обретаем свободу…',
+        'Вабба-лабба-даб-даб!',
+        '42',
+        'Почему ты такой серьёзный?',
+        'Осталось 28 дней, 6 часов, 42 минуты и 12 секунд… О чём это я? Забей.'
+    ];
+
+    const ECHPOCHMAK_BUY_FRAZY = [
+        'Бери не пожалеешь. Или пожалеешь. Но деньги я тебе в любом случае не верну.',
+        'Это улучшение стоит своих денег. Наверное.',
+        'О, это хорошая штука. Проверено мной. Ну почти.'
     ];
 
     const UPGRADE_ITEMS = [
@@ -23,6 +41,8 @@
         { id: 'brick', name: 'Кирпич', img: 'кирпич.png', price: 200, once: false }
     ];
 
+    const DAMAGE_PLANTS = ['peashooter', 'ushlepok', 'mina'];
+
     let shop2Audio = null;
     let selectedPlantForUpgrade = null;
 
@@ -33,6 +53,10 @@
 
     function randomFraza() {
         return ECHPOCHMAK_FRAZY[Math.floor(Math.random() * ECHPOCHMAK_FRAZY.length)];
+    }
+
+    function randomBuyFraza() {
+        return ECHPOCHMAK_BUY_FRAZY[Math.floor(Math.random() * ECHPOCHMAK_BUY_FRAZY.length)];
     }
 
     function openShop2() {
@@ -138,6 +162,7 @@
     function isUpgradeAvailable(item, acc, up) {
         if (item.target === 'plant') {
             if (!selectedPlantForUpgrade) return false;
+            if (item.id === 'damage' && !DAMAGE_PLANTS.includes(selectedPlantForUpgrade)) return false;
             return true;
         }
         if (item.target === 'ushlepok') return acc.data.purchasedPlants.includes('ushlepok');
@@ -174,7 +199,7 @@
                 up[item.id][type]++;
                 acc.emit();
                 updateCoins2();
-                say('Куплено. ' + item.name + ' для растения.');
+                say(randomBuyFraza());
                 if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
                 renderShelf2();
             }
@@ -196,7 +221,7 @@
             else up[item.id] = (up[item.id] || 0) + 1;
             acc.emit();
             updateCoins2();
-            say('Куплено. ' + item.name);
+            say(randomBuyFraza());
             if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
             renderShelf2();
         }
@@ -219,7 +244,7 @@
             tools.push(item.id);
             acc.emit();
             updateCoins2();
-            say('Куплено. ' + item.name);
+            say(randomBuyFraza());
             if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
             if (window.__game) window.__game.renderToolsPanel();
             renderShelf2();
@@ -286,7 +311,13 @@
             const poor = acc.coins < item.price;
 
             let label = 'КУПИТЬ';
-            if (!available) label = 'НЕТ РАСТЕНИЯ';
+            if (!available) {
+                if (item.id === 'damage' && selectedPlantForUpgrade && !DAMAGE_PLANTS.includes(selectedPlantForUpgrade)) {
+                    label = 'НЕТ СМЫСЛА';
+                } else {
+                    label = 'НЕТ РАСТЕНИЯ';
+                }
+            }
             else if (isMax) label = 'МАКС';
             else if (poor) label = 'МАЛО МОНЕТ';
 
