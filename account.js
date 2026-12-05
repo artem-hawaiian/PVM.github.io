@@ -77,13 +77,16 @@
             if (!Array.isArray(this.data.purchasedPlants)) this.data.purchasedPlants = [];
             saveAccount(this.data);
             this.render();
-            
-            document.getElementById('resetProgressBtn').addEventListener('click', () => {
-                if (confirm('Сбросить весь прогресс?')) {
-                    localStorage.removeItem(STORAGE_KEY);
-                    location.reload();
-                }
-            });
+
+            const resetBtn = document.getElementById('resetProgressBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    if (confirm('Сбросить весь прогресс?')) {
+                        localStorage.removeItem(STORAGE_KEY);
+                        location.reload();
+                    }
+                });
+            }
         },
 
         onChange(fn) { this.listeners.push(fn); },
