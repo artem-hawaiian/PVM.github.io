@@ -2,20 +2,20 @@
     'use strict';
 
     const ECHPOCHMAK_FRAZY = [
-        'Тут улучшения и предметы.',
-        'Хочешь стать сильнее?  Плати.',
+        'Привет, я эчпочмак. Тут улучшения и предметы.',
+        'Хочешь стать сильнее? Купи карточку.',
         'У меня всё честно, без обмана.',
-        'Лопата помогает убрать растение. Кирпич бьёт зондре.',
+        'Лопата помогает убрать растение. Кирпич бьёт зомби.',
         'Улучшения работают на всё поле.',
         'Не забудь про мину. Ей тоже можно помочь.'
     ];
 
     const UPGRADE_ITEMS = [
-        { id: 'damage', name: 'Урон +', img: 'damage up.png', price: 300, max: 3 },
-        { id: 'health', name: 'Здоровье +', img: 'heath up.png', price: 300, max: 3 },
-        { id: 'cooldown', name: 'КД семян -', img: 'cooldown up.png', price: 400, max: 3 },
-        { id: 'chew', name: 'Жевание -', img: 'amamam up.png', price: 400, max: 3 },
-        { id: 'boom', name: 'Взрыв +', img: 'boom up.png', price: 500, max: 3 }
+        { id: 'damage', name: 'Урон +', img: 'damage up.png', price: 300, max: 3, target: 'plant' },
+        { id: 'health', name: 'Здоровье +', img: 'heath up.png', price: 300, max: 3, target: 'plant' },
+        { id: 'cooldown', name: 'КД семян -', img: 'cooldown up.png', price: 400, max: 3, target: 'global' },
+        { id: 'chew', name: 'Жевание -', img: 'amamam up.png', price: 400, max: 3, target: 'ushlepok' },
+        { id: 'boom', name: 'Взрыв +', img: 'boom up.png', price: 500, max: 3, target: 'mina' }
     ];
 
     const TOOL_ITEMS = [
@@ -24,7 +24,7 @@
     ];
 
     let shop2Audio = null;
-    let selectedPlantForDamage = null;
+    let selectedPlantForUpgrade = null;
 
     function say(text) {
         const sp = document.getElementById('shop2SpeechText');
@@ -48,7 +48,7 @@
 
         if (window.__game && window.__game.audioManager && window.__game.audioManager.musicEnabled) {
             try {
-                shop2Audio = new Audio('shop2.mp3');
+                shop2Audio = new Audio('3shop.mp3');
                 shop2Audio.loop = true;
                 shop2Audio.volume = 0.4;
                 shop2Audio.play().catch(() => {});
@@ -117,17 +117,42 @@
         return window.Account.data.purchasedTools;
     }
 
+    function getUpgradeCount(item, up) {
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) return 0;
+            return up[item.id][selectedPlantForUpgrade] || 0;
+        }
+        if (item.target === 'ushlepok') return up.chew || 0;
+        if (item.target === 'mina') return up.boom || 0;
+        return up[item.id] || 0;
+    }
+
+    function isUpgradeAvailable(item, acc, up) {
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) return false;
+            return true;
+        }
+        if (item.target === 'ushlepok') return acc.data.purchasedPlants.includes('ushlepok');
+        if (item.target === 'mina') return acc.data.purchasedPlants.includes('mina');
+        return true;
+    }
+
     function buyUpgrade(item) {
         const acc = window.Account;
         const up = getUpgrades2();
         if (!acc || !up || !acc.data) return;
 
-        if (item.id === 'damage' || item.id === 'health') {
-            if (!selectedPlantForDamage) {
+        if (!isUpgradeAvailable(item, acc, up)) {
+            say('Сначала купи нужное растение.');
+            return;
+        }
+
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) {
                 say('Выбери растение, на которое купить улучшение.');
                 return;
             }
-            const type = selectedPlantForDamage;
+            const type = selectedPlantForUpgrade;
             if (!up[item.id][type]) up[item.id][type] = 0;
             if (up[item.id][type] >= item.max) {
                 say('На это растение больше нельзя.');
@@ -145,24 +170,27 @@
                 if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
                 renderShelf2();
             }
-        } else {
-            const cur = up[item.id] || 0;
-            if (cur >= item.max) {
-                say('Максимум куплено.');
-                return;
-            }
-            if (acc.coins < item.price) {
-                say('Мало монет.');
-                return;
-            }
-            if (acc.spendCoins(item.price)) {
-                up[item.id] = cur + 1;
-                acc.emit();
-                updateCoins2();
-                say('Куплено. ' + item.name);
-                if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
-                renderShelf2();
-            }
+            return;
+        }
+
+        const cur = getUpgradeCount(item, up);
+        if (cur >= item.max) {
+            say('Максимум куплено.');
+            return;
+        }
+        if (acc.coins < item.price) {
+            say('Мало монет.');
+            return;
+        }
+        if (acc.spendCoins(item.price)) {
+            if (item.target === 'ushlepok') up.chew = (up.chew || 0) + 1;
+            else if (item.target === 'mina') up.boom = (up.boom || 0) + 1;
+            else up[item.id] = (up[item.id] || 0) + 1;
+            acc.emit();
+            updateCoins2();
+            say('Куплено. ' + item.name);
+            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+            renderShelf2();
         }
     }
 
@@ -222,8 +250,8 @@
         const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
         const purchasedPlants = acc.data.purchasedPlants.filter(t => plantTypes.includes(t));
 
-        if (selectedPlantForDamage && !purchasedPlants.includes(selectedPlantForDamage)) {
-            selectedPlantForDamage = null;
+        if (selectedPlantForUpgrade && !purchasedPlants.includes(selectedPlantForUpgrade)) {
+            selectedPlantForUpgrade = null;
         }
 
         const selector = document.createElement('div');
@@ -231,11 +259,11 @@
         selector.innerHTML = '<div class="shop2-selector-label">Растение для улучшений:</div>';
         purchasedPlants.forEach(t => {
             const btn = document.createElement('button');
-            btn.className = 'shop2-plant-btn' + (selectedPlantForDamage === t ? ' selected' : '');
+            btn.className = 'shop2-plant-btn' + (selectedPlantForUpgrade === t ? ' selected' : '');
             const names = { peashooter: 'Горох', sunflower: 'Подсолнух', ushlepok: 'Ушлепок', egg: 'Яйцо', mina: 'Мина' };
             btn.textContent = names[t] || t;
             btn.addEventListener('click', () => {
-                selectedPlantForDamage = t;
+                selectedPlantForUpgrade = t;
                 renderShelf2();
             });
             selector.appendChild(btn);
@@ -243,29 +271,24 @@
         shelf.appendChild(selector);
 
         UPGRADE_ITEMS.forEach(item => {
-            const slot = document.createElement('div');
-            slot.className = 'shop-slot';
-            let boughtCount = 0;
-            let maxCount = item.max;
-            if (item.id === 'damage' || item.id === 'health') {
-                if (selectedPlantForDamage) {
-                    boughtCount = (up[item.id][selectedPlantForDamage] || 0);
-                }
-            } else {
-                boughtCount = up[item.id] || 0;
-            }
+            const available = isUpgradeAvailable(item, acc, up);
+            const boughtCount = getUpgradeCount(item, up);
+            const maxCount = item.max;
             const isMax = boughtCount >= maxCount;
             const poor = acc.coins < item.price;
 
             let label = 'КУПИТЬ';
-            if (isMax) label = 'МАКС';
+            if (!available) label = 'НЕТ РАСТЕНИЯ';
+            else if (isMax) label = 'МАКС';
             else if (poor) label = 'МАЛО МОНЕТ';
 
+            const slot = document.createElement('div');
+            slot.className = 'shop-slot' + (!available ? ' cant' : '');
             slot.innerHTML = `
                 <img class="shop-slot-img" src="${item.img}" alt="${item.name}">
                 <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${item.price}</span></div>
                 <div class="shop-slot-count">${boughtCount}/${maxCount}</div>
-                <button class="shop-detail-buy" ${isMax || poor ? 'disabled' : ''}>${label}</button>
+                <button class="shop-detail-buy" ${!available || isMax || poor ? 'disabled' : ''}>${label}</button>
             `;
             slot.addEventListener('click', () => buyUpgrade(item));
             slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
