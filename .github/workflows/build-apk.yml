@@ -47,7 +47,12 @@ jobs:
         working-directory: ./app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          # Ключевое: чистим возможные stale-артефакты и собираем
+          ./gradlew clean assembleDebug
+
+      - name: Проверка, что APK создан
+        run: |
+          ls -la app/android/app/build/outputs/apk/debug/
 
       - name: Публикация APK в релизы
         uses: softprops/action-gh-release@v2
