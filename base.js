@@ -425,6 +425,10 @@
                 if (window.Tutorial && window.Tutorial.refreshButtons) {
                     window.Tutorial.refreshButtons();
                 }
+                const startB = document.getElementById('startBtn');
+                const shopB = document.getElementById('shopBtn');
+                if (startB) startB.style.display = 'block';
+                if (shopB) shopB.style.display = 'block';
                 this.audioManager.playMenuMusic();
             }, 2000);
             startBtn.addEventListener('click', () => {
@@ -931,7 +935,7 @@
                 }
             }
             setTimeout(() => {
-                location.reload();
+                this.returnToMenu();
             }, 1500);
         }
 
