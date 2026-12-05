@@ -195,6 +195,7 @@
             this.killedZombies = 0;
             this.firstZombieEntered = false;
             this.roundWon = false;
+            this.spawnTimeout = null;
 
             this.dom = {
                 ghostPlant: document.getElementById('ghostPlant'),
@@ -221,7 +222,8 @@
                 progressHead: document.getElementById('progressHead'),
                 seedBank: document.getElementById('seedBank'),
                 zoomIn: document.getElementById('zoomIn'),
-                zoomOut: document.getElementById('zoomOut')
+                zoomOut: document.getElementById('zoomOut'),
+                gameOverScreen: document.getElementById('gameOverScreen')
             };
 
             this.adjustScale();
@@ -236,14 +238,16 @@
             const scale = Math.min(visualW / 1280, visualH / 800) * this._zoom;
             this.gameContainer.style.setProperty('--game-scale', scale);
             this._scale = scale;
-            requestAnimationFrame(() => {
-                const firstCell = this.dom.lawn.querySelector('.cell');
-                if (firstCell) {
-                    const rect = firstCell.getBoundingClientRect();
-                    this.cellWidth = rect.width / (this._scale || 1);
-                    this.cellHeight = rect.height / (this._scale || 1);
-                }
-            });
+            this.recalcCellSize();
+        }
+
+        recalcCellSize() {
+            const firstCell = this.dom.lawn.querySelector('.cell');
+            if (firstCell) {
+                const rect = firstCell.getBoundingClientRect();
+                this.cellWidth = rect.width / (this._scale || 1);
+                this.cellHeight = rect.height / (this._scale || 1);
+            }
         }
 
         preloadAssets() {
@@ -487,14 +491,7 @@
                 frag.appendChild(row);
             }
             lawn.appendChild(frag);
-            requestAnimationFrame(() => {
-                const firstCell = lawn.querySelector('.cell');
-                if (firstCell) {
-                    const rect = firstCell.getBoundingClientRect();
-                    this.cellWidth = rect.width / (this._scale || 1);
-                    this.cellHeight = rect.height / (this._scale || 1);
-                }
-            });
+            requestAnimationFrame(() => this.recalcCellSize());
         }
 
         createMowers() {
@@ -674,6 +671,7 @@
         }
 
         resetField() {
+            if (this.spawnTimeout) { clearTimeout(this.spawnTimeout); this.spawnTimeout = null; }
             this.selectedPlant = null;
             this.dom.ghostPlant.style.display = 'none';
             this.sunCount = 150;
@@ -686,31 +684,51 @@
             this.projectiles = [];
             this.suns.forEach(s => { if (s.parentNode) s.remove(); });
             this.suns = [];
-            document.querySelectorAll('.sun, .projectile, .zombie, .explosion').forEach(el => el.remove());
+            document.querySelectorAll('.sun, .projectile, .zombie, .explosion, .particle').forEach(el => el.remove());
             this.createLawn();
             this.createMowers();
             this.renderSeedBank();
         }
 
+        stopAllTimers() {
+            this.intervals.forEach(clearInterval);
+            this.timeouts.forEach(clearTimeout);
+            this.intervals = [];
+            this.timeouts = [];
+            if (this.spawnTimeout) { clearTimeout(this.spawnTimeout); this.spawnTimeout = null; }
+        }
+
         gameOver() {
             if (!this.gameRunning) return;
             this.gameRunning = false;
-            this.intervals.forEach(clearInterval);
-            this.timeouts.forEach(clearTimeout);
-            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
+            this.stopAllTimers();
             this.audioManager.stopBackground();
             this.audioManager.playSound('gameover');
-            const go = document.getElementById('gameOverScreen');
+            const go = this.dom.gameOverScreen;
             if (go) go.classList.remove('hidden');
+        }
+
+        returnToMenu() {
+            this.gameRunning = false;
+            this.isPaused = false;
+            this.stopAllTimers();
+            this.dom.pauseMenu.classList.remove('open');
+            this.dom.progressContainer.style.display = 'none';
+            const go = this.dom.gameOverScreen;
+            if (go) go.classList.add('hidden');
+            document.querySelectorAll('.zombie, .projectile, .sun, .explosion, .particle, .mower').forEach(el => el.remove());
+            const headEls = this.dom.gameContainer.querySelectorAll('img[data-win-head]');
+            headEls.forEach(el => el.remove());
+            this.resetField();
+            this.dom.menuOverlay.classList.remove('hidden');
+            this.audioManager.playMenuMusic();
         }
 
         winGame() {
             if (!this.gameRunning || this.roundWon) return;
             this.gameRunning = false;
             this.roundWon = true;
-            this.intervals.forEach(clearInterval);
-            this.timeouts.forEach(clearTimeout);
-            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
+            this.stopAllTimers();
             this.audioManager.stopBackground();
             this.audioManager.playSound('win');
             if (window.Account && window.Account.data) {
@@ -722,6 +740,7 @@
             }
             const head = document.createElement('img');
             head.src = IMAGES.zondre_head;
+            head.dataset.winHead = '1';
             head.style.position = 'absolute';
             head.style.left = '50%';
             head.style.top = '50%';
@@ -732,39 +751,38 @@
             head.style.width = '120px';
             head.style.height = 'auto';
             this.dom.gameContainer.appendChild(head);
-            const returnToMenu = () => {
+            const doReturn = () => {
                 if (head.parentNode) head.remove();
-                this.resetField();
-                this.dom.progressContainer.style.display = 'none';
-                this.dom.menuOverlay.classList.remove('hidden');
-                this.audioManager.playMenuMusic();
+                this.returnToMenu();
             };
-            const autoMenuTimeout = setTimeout(returnToMenu, 2500);
+            const autoMenuTimeout = setTimeout(doReturn, 2500);
             head.addEventListener('click', () => {
                 clearTimeout(autoMenuTimeout);
                 head.style.transform = 'translate(-50%, -50%) scale(2.5)';
                 head.style.opacity = '0';
-                setTimeout(returnToMenu, 500);
+                setTimeout(doReturn, 500);
             });
         }
 
         startGame() {
             this.gameRunning = true;
+            this.isPaused = false;
+            this.roundWon = false;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
             this.firstZombieEntered = false;
-            this.roundWon = false;
+            this.recalcCellSize();
             const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
             this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
             this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
             const spawnNext = () => {
-                if (!this.gameRunning || this.isPaused || this.spawnedZombies >= this.totalZombies) {
-                    if (this.spawnedZombies < this.totalZombies) {
-                        this.spawnTimeout = setTimeout(spawnNext, 1000);
-                    }
+                if (!this.gameRunning) return;
+                if (this.isPaused) {
+                    this.spawnTimeout = setTimeout(spawnNext, 1000);
                     return;
                 }
+                if (this.spawnedZombies >= this.totalZombies) return;
                 this.spawnZombie();
                 this.spawnedZombies++;
                 const minDelay = Math.max(1500, 3000 - (currentRound - 1) * 250);
@@ -791,7 +809,7 @@
             const pct = Math.min(100, killPct);
             this.dom.progressBar.style.width = pct + '%';
             this.dom.progressHead.style.right = pct + '%';
-            if (pct >= 100 && !this.roundWon) {
+            if (pct >= 100 && !this.roundWon && this.gameRunning) {
                 this.winGame();
             }
         }
