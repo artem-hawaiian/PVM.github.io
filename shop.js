@@ -113,11 +113,6 @@
 
         if (acc.coins < p.price) {
             say('МАЛО МОНЕТ! ПРИХОДИ, КОГДА РАЗБОГАТЕЕШЬ.');
-            if (slotEl) {
-                slotEl.classList.remove('shake');
-                void slotEl.offsetWidth;
-                slotEl.classList.add('shake');
-            }
             return;
         }
 
