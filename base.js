@@ -468,9 +468,10 @@
 
         renderSeedBank() {
             const bank = this.dom.seedBank;
+            if (!bank) return;
             bank.innerHTML = '';
-            if (!window.Account) return;
-            const purchased = window.Account.data.purchasedPlants;
+            if (!window.Account || !window.Account.data) return;
+            const purchased = window.Account.data.purchasedPlants || [];
             const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
             plantTypes.forEach(type => {
                 if (!purchased.includes(type)) return;
@@ -502,10 +503,11 @@
 
         renderToolsPanel() {
             const panel = this.dom.toolsPanel;
-            if (!panel || !window.Account) return;
+            if (!panel || !window.Account || !window.Account.data) return;
             panel.innerHTML = '';
             const acc = window.Account;
-            if (acc.data.purchasedTools && acc.data.purchasedTools.includes('shovel')) {
+            const tools = acc.data.purchasedTools || [];
+            if (tools.includes('shovel')) {
                 const shovel = document.createElement('div');
                 shovel.className = 'tool-slot';
                 shovel.id = 'toolShovel';
@@ -514,7 +516,7 @@
                 shovel.addEventListener('click', () => this.toggleToolSelection('shovel'));
                 panel.appendChild(shovel);
             }
-            if (acc.data.purchasedTools && acc.data.purchasedTools.includes('brick')) {
+            if (tools.includes('brick')) {
                 const brick = document.createElement('div');
                 brick.className = 'tool-slot';
                 brick.id = 'toolBrick';
@@ -567,6 +569,7 @@
 
         createLawn() {
             const lawn = this.dom.lawn;
+            if (!lawn) return;
             lawn.innerHTML = '';
             const frag = document.createDocumentFragment();
             for (let r = 0; r < this.rows; r++) {
@@ -771,7 +774,7 @@
         }
 
         updateSunDisplay() {
-            this.dom.sunCount.textContent = this.sunCount;
+            if (this.dom.sunCount) this.dom.sunCount.textContent = this.sunCount;
             this.updateSeedButtons();
         }
 
@@ -789,6 +792,7 @@
             sun.src = IMAGES.sun;
             sun.className = 'sun';
             const rowElement = document.querySelector(`.row[data-row="${row}"]`);
+            if (!rowElement) return;
             const sunX = col * this.cellWidth + this.cellWidth / 2 - 20;
             sun.style.left = `${sunX}px`;
             sun.style.top = '-50px';
@@ -828,7 +832,7 @@
             if (this.spawnTimeout) { clearTimeout(this.spawnTimeout); this.spawnTimeout = null; }
             this.selectedPlant = null;
             this.selectedTool = null;
-            this.dom.ghostPlant.style.display = 'none';
+            if (this.dom.ghostPlant) this.dom.ghostPlant.style.display = 'none';
             this.sunCount = 150;
             this.updateSunDisplay();
             this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
@@ -879,8 +883,8 @@
             this.gameRunning = false;
             this.isPaused = false;
             this.stopAllTimers();
-            this.dom.pauseMenu.classList.remove('open');
-            this.dom.progressContainer.style.display = 'none';
+            if (this.dom.pauseMenu) this.dom.pauseMenu.classList.remove('open');
+            if (this.dom.progressContainer) this.dom.progressContainer.style.display = 'none';
             const go = this.dom.gameOverScreen;
             if (go) go.classList.add('hidden');
             document.querySelectorAll('.zombie, .projectile, .sun, .explosion, .particle, .mower').forEach(el => el.remove());
@@ -890,7 +894,7 @@
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
             if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'none';
-            this.dom.menuOverlay.classList.remove('hidden');
+            if (this.dom.menuOverlay) this.dom.menuOverlay.classList.remove('hidden');
             if (window.Tutorial && window.Tutorial.refreshButtons) {
                 window.Tutorial.refreshButtons();
             }
@@ -912,35 +916,14 @@
                 window.Account.data.totalWins = (window.Account.data.totalWins || 0) + 1;
                 window.Account.emit();
             }
-            const head = document.createElement('img');
-            head.src = IMAGES.zondre_head;
-            head.dataset.winHead = '1';
-            head.style.position = 'absolute';
-            head.style.left = '50%';
-            head.style.top = '50%';
-            head.style.transform = 'translate(-50%, -50%) scale(1)';
-            head.style.zIndex = '10000';
-            head.style.cursor = 'pointer';
-            head.style.transition = 'all 0.6s ease-in-out';
-            head.style.width = '120px';
-            head.style.height = 'auto';
-            this.dom.gameContainer.appendChild(head);
-            const doReturn = () => {
-                if (head.parentNode) head.remove();
-                this.returnToMenu();
-            };
-            const autoMenuTimeout = setTimeout(doReturn, 2500);
-            head.addEventListener('click', () => {
-                clearTimeout(autoMenuTimeout);
-                head.style.transform = 'translate(-50%, -50%) scale(2.5)';
-                head.style.opacity = '0';
-                setTimeout(doReturn, 500);
-            });
-            if (window.Account && window.Account.data.totalWins === 3 && window.TutorialEchpochmak) {
+            if (window.Account && window.Account.data && window.Account.data.totalWins === 3 && window.TutorialEchpochmak) {
                 setTimeout(() => {
                     if (window.TutorialEchpochmak) window.TutorialEchpochmak.start();
-                }, 3000);
+                }, 1500);
             }
+            setTimeout(() => {
+                this.returnToMenu();
+            }, 1500);
         }
 
         startGame() {
@@ -957,7 +940,7 @@
             this.recalcCellSize();
             const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
             this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
-            this.dom.progressContainer.style.display = 'block';
+            if (this.dom.progressContainer) this.dom.progressContainer.style.display = 'block';
             this.updateProgressBar();
             const spawnNext = () => {
                 if (!this.gameRunning) return;
