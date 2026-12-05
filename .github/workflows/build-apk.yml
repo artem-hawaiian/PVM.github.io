@@ -46,3 +46,4 @@ jobs:
           tag_name: latest-apk
           name: PVM (Android APK)
           files: android/app/build/outputs/apk/debug/app-debug.apk
+ 
