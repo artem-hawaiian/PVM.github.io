@@ -223,7 +223,9 @@
                 seedBank: document.getElementById('seedBank'),
                 zoomIn: document.getElementById('zoomIn'),
                 zoomOut: document.getElementById('zoomOut'),
-                gameOverScreen: document.getElementById('gameOverScreen')
+                gameOverScreen: document.getElementById('gameOverScreen'),
+                lawnContainer: document.querySelector('.lawn-container'),
+                topBar: document.querySelector('.top-bar')
             };
 
             this.adjustScale();
@@ -726,6 +728,8 @@
             const headEls = this.dom.gameContainer.querySelectorAll('img[data-win-head]');
             headEls.forEach(el => el.remove());
             this.resetField();
+            if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
+            if (this.dom.topBar) this.dom.topBar.style.display = 'none';
             this.dom.menuOverlay.classList.remove('hidden');
             this.audioManager.playMenuMusic();
         }
@@ -771,6 +775,8 @@
         }
 
         startGame() {
+            if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = '';
+            if (this.dom.topBar) this.dom.topBar.style.display = '';
             this.gameRunning = true;
             this.isPaused = false;
             this.roundWon = false;
