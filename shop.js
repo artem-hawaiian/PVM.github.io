@@ -1,204 +1,327 @@
 (function () {
     'use strict';
 
-    const SHOP_PLANTS = [
-        { id: 'peashooter', name: 'Горохострел', img: 'г.png', price: null },
-        { id: 'sunflower',  name: 'Подсолнух',   img: 'п.png', price: 250 },
-        { id: 'ushlepok',   name: 'Ушлепок',     img: 'у.png', price: 750 },
-        { id: 'egg',        name: 'Яйцо',        img: 'я.png', price: 500 },
-        { id: 'mina',       name: 'Подушка-мина', img: 'м.png', price: 600 }
+    const ECHPOCHMAK_FRAZY = [
+        'Привет, я эчпочмак. Тут улучшения и предметы.',
+        'Хочешь стать сильнее? Купи карточку.',
+        'У меня всё честно, без обмана.',
+        'Лопата помогает убрать растение. Кирпич бьёт зомби.',
+        'Улучшения работают на всё поле.',
+        'Не забудь про мину. Ей тоже можно помочь.'
     ];
 
-    const MAX_PURCHASED = 20;
-    let shopAudio = null;
+    const UPGRADE_ITEMS = [
+        { id: 'damage', name: 'Урон +', img: 'damage up.png', price: 300, max: 3, target: 'plant' },
+        { id: 'health', name: 'Здоровье +', img: 'heath up.png', price: 300, max: 3, target: 'plant' },
+        { id: 'cooldown', name: 'КД семян -', img: 'cooldown up.png', price: 400, max: 3, target: 'global' },
+        { id: 'chew', name: 'Жевание -', img: 'amamam up.png', price: 400, max: 3, target: 'ushlepok' },
+        { id: 'boom', name: 'Взрыв +', img: 'boom up.png', price: 500, max: 3, target: 'mina' }
+    ];
 
-    function randomFraza() {
-        const arr = window.SHEKA_FRAZY || ['ХЕЕЙ, Я ЖЕКА!'];
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
+    const TOOL_ITEMS = [
+        { id: 'shovel', name: 'Лопата', img: 'лопата.png', price: 500, once: true },
+        { id: 'brick', name: 'Кирпич', img: 'кирпич.png', price: 200, once: false }
+    ];
+
+    let shop2Audio = null;
+    let selectedPlantForUpgrade = null;
 
     function say(text) {
-        const sp = document.getElementById('shopSpeechText');
+        const sp = document.getElementById('shop2SpeechText');
         if (sp) sp.textContent = text;
     }
 
-    function openShop() {
-        const page = document.getElementById('shopPage');
+    function randomFraza() {
+        return ECHPOCHMAK_FRAZY[Math.floor(Math.random() * ECHPOCHMAK_FRAZY.length)];
+    }
+
+    function openShop2() {
+        const page = document.getElementById('shop2Page');
         if (!page || page.classList.contains('open')) return;
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) {
-            menu.classList.add('hidden');
-            menu.style.display = 'none';
-        }
+        if (menu) menu.classList.add('hidden');
 
         page.classList.add('open');
-        renderShelf();
-        updateCoins();
+        renderShelf2();
+        updateCoins2();
 
         if (window.__game && window.__game.audioManager && window.__game.audioManager.musicEnabled) {
             try {
-                shopAudio = new Audio('shop2.mp3');
-                shopAudio.loop = true;
-                shopAudio.volume = 0.4;
-                shopAudio.play().catch(() => {});
+                shop2Audio = new Audio('3shop.mp3');
+                shop2Audio.loop = true;
+                shop2Audio.volume = 0.4;
+                shop2Audio.play().catch(() => {});
             } catch (e) {}
         }
 
-        if (!window.__isTutorialShop) {
-            say('ХЕЕЙ, Я ЖЕКА, А ТЫ В ЛУЧШЕМ МАГАЗИНЕ ФОРТПОРТА!');
+        if (!window.__isEchpochmakTutorial) {
+            say('Привет. Я эчпочмак. Тут улучшения и предметы.');
         }
 
-        const backBtn = document.getElementById('shopBackBtn');
+        const backBtn = document.getElementById('shop2BackBtn');
         if (backBtn) backBtn.style.display = 'block';
 
-        const zheka = document.getElementById('shopZheka');
+        const zheka = document.getElementById('shop2Echpochmak');
         if (zheka && !zheka.dataset.bound) {
             zheka.dataset.bound = '1';
             zheka.addEventListener('click', () => say(randomFraza()));
         }
+
+        const back = document.getElementById('shop2BackBtn');
+        if (back && !back.dataset.bound) {
+            back.dataset.bound = '1';
+            back.addEventListener('click', closeShop2);
+        }
     }
 
-    function closeShop() {
-        const page = document.getElementById('shopPage');
+    function closeShop2() {
+        const page = document.getElementById('shop2Page');
         if (!page) return;
         page.classList.remove('open');
-        if (shopAudio) { shopAudio.pause(); shopAudio = null; }
+        if (shop2Audio) { shop2Audio.pause(); shop2Audio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) {
-            menu.classList.remove('hidden');
-            menu.style.display = '';
-        }
-
-        const wasTutorial = window.__isTutorialShop;
-        window.__isTutorialShop = false;
+        if (menu) menu.classList.remove('hidden');
+        window.__isEchpochmakTutorial = false;
 
         if (window.__game && window.__game.audioManager) {
             try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
         }
-
-        if (wasTutorial && window.Tutorial && window.Tutorial.onShopClosed) {
-            window.Tutorial.onShopClosed();
-        }
     }
 
-    function updateCoins() {
-        const el = document.getElementById('shopCoins');
+    function updateCoins2() {
+        const el = document.getElementById('shop2Coins');
         if (el && window.Account) el.textContent = window.Account.coins;
     }
 
-    function isBought(acc, p) {
-        return acc.data.purchasedPlants.includes(p.id);
+    function getUpgrades2() {
+        if (!window.Account || !window.Account.data) return null;
+        if (!window.Account.data.upgrades) {
+            window.Account.data.upgrades = {
+                damage: {},
+                health: {},
+                cooldown: 0,
+                chew: 0,
+                boom: 0
+            };
+        }
+        return window.Account.data.upgrades;
     }
 
-    function buy(acc, p, slotEl) {
-        if (isBought(acc, p)) return;
-        if (acc.data.purchasedPlants.length >= MAX_PURCHASED) {
-            say('БОЛЬШЕ 20 РАСТЕНИЙ НЕЛЬЗЯ!');
-            return;
+    function getTools2() {
+        if (!window.Account || !window.Account.data) return null;
+        if (!window.Account.data.purchasedTools) {
+            window.Account.data.purchasedTools = [];
         }
-
-        if (p.price === null) {
-            acc.data.purchasedPlants.push(p.id);
-            acc.emit();
-            say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
-            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
-            if (window.__game) window.__game.renderSeedBank();
-            renderShelf();
-            return;
-        }
-
-        if (acc.coins < p.price) {
-            say('МАЛО МОНЕТ! ПРИХОДИ, КОГДА РАЗБОГАТЕЕШЬ.');
-            return;
-        }
-
-        if (acc.spendCoins(p.price)) {
-            acc.data.purchasedPlants.push(p.id);
-            acc.emit();
-            updateCoins();
-            say('ОТЛИЧНЫЙ ВЫБОР! ЕЩЁ ЧТО-НИБУДЬ?');
-            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
-            renderShelf();
-            if (window.__game) window.__game.renderSeedBank();
-        }
+        return window.Account.data.purchasedTools;
     }
 
-    function renderShelf() {
-        const shelf = document.getElementById('shopBank');
-        if (!shelf) return;
+    function getUpgradeCount(item, up) {
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) return 0;
+            return up[item.id][selectedPlantForUpgrade] || 0;
+        }
+        if (item.target === 'ushlepok') return up.chew || 0;
+        if (item.target === 'mina') return up.boom || 0;
+        return up[item.id] || 0;
+    }
+
+    function isUpgradeAvailable(item, acc, up) {
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) return false;
+            return true;
+        }
+        if (item.target === 'ushlepok') return acc.data.purchasedPlants.includes('ushlepok');
+        if (item.target === 'mina') return acc.data.purchasedPlants.includes('mina');
+        return true;
+    }
+
+    function buyUpgrade(item) {
         const acc = window.Account;
-        if (!acc || !acc.data) return;
+        const up = getUpgrades2();
+        if (!acc || !up || !acc.data) return;
+
+        if (!isUpgradeAvailable(item, acc, up)) {
+            say('Сначала купи нужное растение.');
+            return;
+        }
+
+        if (item.target === 'plant') {
+            if (!selectedPlantForUpgrade) {
+                say('Выбери растение, на которое купить улучшение.');
+                return;
+            }
+            const type = selectedPlantForUpgrade;
+            if (!up[item.id][type]) up[item.id][type] = 0;
+            if (up[item.id][type] >= item.max) {
+                say('На это растение больше нельзя.');
+                return;
+            }
+            if (acc.coins < item.price) {
+                say('Мало монет.');
+                return;
+            }
+            if (acc.spendCoins(item.price)) {
+                up[item.id][type]++;
+                acc.emit();
+                updateCoins2();
+                say('Куплено. ' + item.name + ' для растения.');
+                if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+                renderShelf2();
+            }
+            return;
+        }
+
+        const cur = getUpgradeCount(item, up);
+        if (cur >= item.max) {
+            say('Максимум куплено.');
+            return;
+        }
+        if (acc.coins < item.price) {
+            say('Мало монет.');
+            return;
+        }
+        if (acc.spendCoins(item.price)) {
+            if (item.target === 'ushlepok') up.chew = (up.chew || 0) + 1;
+            else if (item.target === 'mina') up.boom = (up.boom || 0) + 1;
+            else up[item.id] = (up[item.id] || 0) + 1;
+            acc.emit();
+            updateCoins2();
+            say('Куплено. ' + item.name);
+            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+            renderShelf2();
+        }
+    }
+
+    function buyTool(item) {
+        const acc = window.Account;
+        const tools = getTools2();
+        if (!acc || !tools || !acc.data) return;
+
+        if (item.once && tools.includes(item.id)) {
+            say('Это уже куплено.');
+            return;
+        }
+        if (acc.coins < item.price) {
+            say('Мало монет.');
+            return;
+        }
+        if (acc.spendCoins(item.price)) {
+            tools.push(item.id);
+            acc.emit();
+            updateCoins2();
+            say('Куплено. ' + item.name);
+            if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+            if (window.__game) window.__game.renderToolsPanel();
+            renderShelf2();
+        }
+    }
+
+    function renderShelf2() {
+        const shelf = document.getElementById('shop2Bank');
+        if (!shelf || !window.Account || !window.Account.data) return;
+        const acc = window.Account;
+        const up = getUpgrades2();
+        const tools = getTools2();
 
         shelf.innerHTML = '';
         const grid = document.createElement('div');
         grid.className = 'shop-grid';
 
-        SHOP_PLANTS.forEach(p => {
-            const bought = isBought(acc, p);
-            const full = acc.data.purchasedPlants.length >= MAX_PURCHASED;
-            const poor = p.price !== null && acc.coins < p.price;
+        if (!acc.data.purchasedPlants.includes('echpochmak')) {
+            const echpochmakSlot = document.createElement('div');
+            echpochmakSlot.className = 'shop-slot';
+            echpochmakSlot.innerHTML = `
+                <img class="shop-slot-img" src="э.png" alt="Эчпочмак">
+                <div class="shop-slot-tag"><span>ПОДАРОК</span></div>
+                <button class="shop-detail-buy">ЗАБРАТЬ</button>
+            `;
+            echpochmakSlot.addEventListener('click', () => {
+                acc.data.purchasedPlants.push('echpochmak');
+                acc.emit();
+                say('Держи подарок. Это растение эчпочмак.');
+                if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+                renderShelf2();
+            });
+            grid.appendChild(echpochmakSlot);
+        }
+
+        const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
+        const purchasedPlants = acc.data.purchasedPlants.filter(t => plantTypes.includes(t));
+
+        if (selectedPlantForUpgrade && !purchasedPlants.includes(selectedPlantForUpgrade)) {
+            selectedPlantForUpgrade = null;
+        }
+
+        const selector = document.createElement('div');
+        selector.className = 'shop2-plant-selector';
+        selector.innerHTML = '<div class="shop2-selector-label">Растение для улучшений:</div>';
+        purchasedPlants.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = 'shop2-plant-btn' + (selectedPlantForUpgrade === t ? ' selected' : '');
+            const names = { peashooter: 'Горох', sunflower: 'Подсолнух', ushlepok: 'Ушлепок', egg: 'Яйцо', mina: 'Мина' };
+            btn.textContent = names[t] || t;
+            btn.addEventListener('click', () => {
+                selectedPlantForUpgrade = t;
+                renderShelf2();
+            });
+            selector.appendChild(btn);
+        });
+        shelf.appendChild(selector);
+
+        UPGRADE_ITEMS.forEach(item => {
+            const available = isUpgradeAvailable(item, acc, up);
+            const boughtCount = getUpgradeCount(item, up);
+            const maxCount = item.max;
+            const isMax = boughtCount >= maxCount;
+            const poor = acc.coins < item.price;
 
             let label = 'КУПИТЬ';
-            if (bought) label = 'КУПЛЕНО';
-            else if (full) label = 'ПОЛНО';
+            if (!available) label = 'НЕТ РАСТЕНИЯ';
+            else if (isMax) label = 'МАКС';
             else if (poor) label = 'МАЛО МОНЕТ';
 
             const slot = document.createElement('div');
-            slot.className = 'shop-slot' + (bought ? ' bought' : '') + (!bought && poor ? ' cant' : '');
-            slot.dataset.id = p.id;
-
-            let priceHtml = '';
-            if (p.price !== null) {
-                priceHtml = `<div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${p.price}</span></div>`;
-            }
-
-            let buyBtnHtml = '';
-            if (p.price !== null) {
-                buyBtnHtml = `<button class="shop-detail-buy" ${bought || full ? 'disabled' : ''}>${label}</button>`;
-            }
-
+            slot.className = 'shop-slot' + (!available ? ' cant' : '');
             slot.innerHTML = `
-                <div class="shop-slot-name">${p.name}</div>
-                <img class="shop-slot-img" src="${p.img}" alt="${p.name}">
-                ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
-                ${priceHtml}
-                ${buyBtnHtml}
+                <img class="shop-slot-img" src="${item.img}" alt="${item.name}">
+                <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${item.price}</span></div>
+                <div class="shop-slot-count">${boughtCount}/${maxCount}</div>
+                <button class="shop-detail-buy" ${!available || isMax || poor ? 'disabled' : ''}>${label}</button>
             `;
-
-            slot.addEventListener('click', () => {
-                if (bought) {
-                    say(p.name.toUpperCase() + '! ЭТО У ТЕБЯ УЖЕ ЕСТЬ.');
-                } else if (p.price === null) {
-                    buy(acc, p, slot);
-                } else {
-                    say(p.name.toUpperCase() + '! ВСЕГО ЗА ' + p.price + '!');
-                }
+            slot.addEventListener('click', () => buyUpgrade(item));
+            slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
+                e.stopPropagation();
+                buyUpgrade(item);
             });
+            grid.appendChild(slot);
+        });
 
-            if (p.price !== null) {
-                slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    buy(acc, p, slot);
-                });
-            }
-
+        TOOL_ITEMS.forEach(item => {
+            const bought = item.once && tools.includes(item.id);
+            const poor = acc.coins < item.price;
+            const slot = document.createElement('div');
+            slot.className = 'shop-slot' + (bought ? ' bought' : '');
+            let label = 'КУПИТЬ';
+            if (bought) label = 'КУПЛЕНО';
+            else if (poor) label = 'МАЛО МОНЕТ';
+            slot.innerHTML = `
+                <img class="shop-slot-img" src="${item.img}" alt="${item.name}">
+                ${bought ? '<div class="shop-slot-sold">ПРОДАНО</div>' : ''}
+                <div class="shop-slot-tag"><img src="gifmoney.png" alt=""><span>${item.price}</span></div>
+                <button class="shop-detail-buy" ${bought || poor ? 'disabled' : ''}>${label}</button>
+            `;
+            slot.addEventListener('click', () => buyTool(item));
+            slot.querySelector('.shop-detail-buy').addEventListener('click', (e) => {
+                e.stopPropagation();
+                buyTool(item);
+            });
             grid.appendChild(slot);
         });
 
         shelf.appendChild(grid);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const back = document.getElementById('shopBackBtn');
-        if (back) {
-            back.addEventListener('click', (e) => {
-                e.stopImmediatePropagation();
-                closeShop();
-            }, true);
-        }
-    });
-
-    window.Shop = { open: openShop, close: closeShop, SHOP_PLANTS };
+    window.Shop2 = { open: openShop2, close: closeShop2, UPGRADE_ITEMS, TOOL_ITEMS };
 })();
