@@ -166,12 +166,10 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: none;
         }
         .menu-overlay.hidden {
             opacity: 0;
             pointer-events: none;
-            transition: none;
         }
 
         .menu-bg {
@@ -202,18 +200,13 @@
             max-width: 80vw;
             cursor: pointer;
             transition: transform 0.15s ease;
-            image-rendering: auto;
             border: none;
             outline: none;
             background: transparent;
             padding: 0;
         }
-        .start-btn:hover {
-            transform: scale(1.05);
-        }
-        .start-btn:active {
-            transform: scale(0.95);
-        }
+        .start-btn:hover { transform: scale(1.05); }
+        .start-btn:active { transform: scale(0.95); }
 
         .pause-btn {
             position: absolute;
@@ -231,9 +224,7 @@
             align-items: center;
             justify-content: center;
         }
-        .pause-btn:hover {
-            transform: scale(1.1);
-        }
+        .pause-btn:hover { transform: scale(1.1); }
         .pause-btn img {
             width: 100%;
             height: 100%;
@@ -264,9 +255,7 @@
             align-items: center;
             justify-content: center;
         }
-        .zoom-btn:hover {
-            background: rgba(0,0,0,0.7);
-        }
+        .zoom-btn:hover { background: rgba(0,0,0,0.7); }
 
         .pause-menu {
             position: absolute;
@@ -277,9 +266,7 @@
             justify-content: center;
             background: rgba(0, 0, 0, 0.6);
         }
-        .pause-menu.open {
-            display: flex;
-        }
+        .pause-menu.open { display: flex; }
         .pause-menu-bg {
             position: absolute;
             inset: 0;
@@ -287,7 +274,6 @@
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            opacity: 1;
             z-index: 1;
         }
         .pause-menu-content {
@@ -302,7 +288,6 @@
             max-width: 350px;
             margin: 0 auto;
         }
-        
         .pause-menu-item {
             display: flex;
             flex-direction: column;
@@ -310,7 +295,6 @@
             gap: 5px;
             width: 100%;
         }
-
         .pause-menu-label {
             color: #ffffff;
             font-size: 16px;
@@ -319,7 +303,6 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        
         .pause-menu-btn {
             width: 100%;
             max-width: 250px;
@@ -329,9 +312,7 @@
             padding: 0;
             transition: transform 0.15s ease;
         }
-        .pause-menu-btn:hover {
-            transform: scale(1.05);
-        }
+        .pause-menu-btn:hover { transform: scale(1.05); }
         .pause-menu-btn img {
             width: 100%;
             height: auto;
@@ -354,7 +335,6 @@
             flex-shrink: 0;
             z-index: 100;
         }
-
         .top-bar::before {
             content: "";
             position: absolute;
@@ -374,7 +354,6 @@
             margin-left: 5px;
             z-index: 2;
         }
-
         .sun-orb {
             position: relative;
             width: 58px;
@@ -402,7 +381,6 @@
             object-fit: contain;
             filter: drop-shadow(0 1px 1px #6b2c00) drop-shadow(0 0 3px #fff000);
         }
-
         .sun-count-wrapper {
             position: absolute;
             top: 61px;
@@ -571,8 +549,6 @@
             z-index: 5;
             pointer-events: none;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
-            transition: none;
-            image-rendering: auto;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
@@ -630,7 +606,6 @@
             z-index: 7;
             pointer-events: none;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
-            transition: none;
             image-rendering: pixelated;
             will-change: left, filter;
         }
@@ -646,7 +621,6 @@
             z-index: 6;
             pointer-events: none;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
-            transition: none;
             will-change: left;
         }
 
@@ -660,7 +634,6 @@
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
             left: -15px;
             bottom: 5px;
-            transition: none;
             will-change: left;
         }
 
@@ -675,9 +648,7 @@
             transition: transform 0.15s, opacity 0.5s ease;
             will-change: top, transform;
         }
-        .sun:hover {
-            transform: scale(1.15);
-        }
+        .sun:hover { transform: scale(1.15); }
 
         .ghost-plant {
             position: fixed;
@@ -731,7 +702,6 @@
         .account-avatar {
             width: 64px;
             height: 64px;
-            border-radius: 0;
             object-fit: cover;
             border: 3px solid #000;
             background: #222;
@@ -743,7 +713,6 @@
             bottom: -4px;
             width: 20px;
             height: 20px;
-            border-radius: 0;
             background: #fff;
             color: #000;
             font-size: 12px;
@@ -772,8 +741,6 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            background: none;
-            padding: 0;
             color: #fff;
             font-weight: 700;
             font-size: 13px;
@@ -846,7 +813,7 @@
             padding: 16px;
             overflow: hidden;
         }
-        
+
         .shop-bank {
             position: absolute;
             top: 16px;
@@ -854,9 +821,6 @@
             bottom: 16px;
             right: 540px;
             padding: 16px;
-            background: transparent;
-            border: none;
-            border-radius: 0;
             overflow-y: auto;
         }
         .shop-grid {
@@ -877,7 +841,6 @@
             justify-content: flex-end;
             background: transparent;
             border: none;
-            box-shadow: none;
             cursor: pointer;
             width: 100%;
             max-width: 320px;
@@ -958,11 +921,6 @@
             flex-direction: column;
             align-items: flex-end;
             justify-content: flex-end;
-            background: transparent;
-            border: none;
-            border-radius: 0;
-            padding: 0;
-            box-shadow: none;
             pointer-events: auto;
         }
         .shop-speech {
@@ -981,17 +939,12 @@
             margin-right: 20px;
             max-width: 90%;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            pointer-events: auto;
         }
         .shop-speech::after {
             content: "";
             position: absolute;
             bottom: -14px;
             right: 40px;
-            transform: none;
             border-width: 14px 14px 0;
             border-style: solid;
             border-color: #66c4ce transparent transparent transparent;
@@ -1001,7 +954,6 @@
             position: absolute;
             bottom: -9px;
             right: 44px;
-            transform: none;
             border-width: 10px 10px 0;
             border-style: solid;
             border-color: #ffffff transparent transparent transparent;
@@ -1025,9 +977,7 @@
             display: none;
             pointer-events: none;
         }
-        .tutorial-overlay.open {
-            display: block;
-        }
+        .tutorial-overlay.open { display: block; }
         .tutorial-zheka {
             position: absolute;
             right: 20px;
@@ -1056,9 +1006,6 @@
             text-align: left;
             z-index: 2600;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
             pointer-events: auto;
         }
         .tutorial-speech::after {
@@ -1066,7 +1013,6 @@
             position: absolute;
             bottom: -14px;
             right: 80px;
-            transform: none;
             border-width: 14px 14px 0;
             border-style: solid;
             border-color: #66c4ce transparent transparent transparent;
@@ -1076,7 +1022,6 @@
             position: absolute;
             bottom: -9px;
             right: 84px;
-            transform: none;
             border-width: 10px 10px 0;
             border-style: solid;
             border-color: #ffffff transparent transparent transparent;
@@ -1102,9 +1047,7 @@
             transition: transform 0.1s;
             pointer-events: auto;
         }
-        .tutorial-speech-close:hover {
-            transform: scale(1.1);
-        }
+        .tutorial-speech-close:hover { transform: scale(1.1); }
         .tutorial-speech-next {
             align-self: flex-end;
             margin-top: 15px;
@@ -1119,12 +1062,8 @@
             transition: background 0.15s, transform 0.1s;
             pointer-events: auto;
         }
-        .tutorial-speech-next:hover {
-            background: #f0fbfc;
-        }
-        .tutorial-speech-next:active {
-            transform: scale(0.95);
-        }
+        .tutorial-speech-next:hover { background: #f0fbfc; }
+        .tutorial-speech-next:active { transform: scale(0.95); }
         .tutorial-speech-text {
             padding-right: 20px;
             margin-bottom: 10px;
@@ -1142,9 +1081,7 @@
             gap: 20px;
             cursor: pointer;
         }
-        .game-over-screen.hidden {
-            display: none;
-        }
+        .game-over-screen.hidden { display: none; }
         .game-over-img {
             width: 100%;
             height: 80%;
@@ -1182,6 +1119,200 @@
             transform: translate(50%, -50%);
             z-index: 2;
         }
+
+        .tools-panel {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            display: none;
+            flex-direction: row;
+            gap: 8px;
+            z-index: 200;
+        }
+        .tools-panel .tool-slot {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #e9e0b5 0%, #cfc28b 50%, #a99a65 100%);
+            border: 2px solid #301a0c;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .tools-panel .tool-slot img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .tools-panel .tool-slot.selected {
+            border-color: #fff200;
+            box-shadow: 0 0 0 2px #fff200;
+        }
+        .tools-panel .tool-cooldown {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.55);
+            height: 0%;
+            pointer-events: none;
+            transition: height 0.1s linear;
+        }
+
+        .shop2-page {
+            position: absolute;
+            inset: 0;
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            background: #fff8e7;
+        }
+        .shop2-page.open { display: flex; }
+        .shop2-page-bg {
+            position: absolute;
+            inset: 0;
+            background: #fff8e7;
+            z-index: 0;
+        }
+        .shop2-page-header {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            background: #fff8e7;
+            border-bottom: 3px solid #0d1528;
+        }
+        .shop2-page-back {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: none;
+        }
+        .shop2-page-back img { height: 40px; width: auto; display: block; }
+        .shop2-page-coins {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #0d1528;
+            font-weight: 900;
+            font-size: 18px;
+            margin-left: 20px;
+        }
+        .shop2-page-coins img { width: 24px; height: 24px; object-fit: contain; }
+        .shop2-page-body {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            padding: 16px;
+            overflow: hidden;
+        }
+        .shop2-bank {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            bottom: 16px;
+            right: 540px;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .shop2-plant-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .shop2-selector-label {
+            font-weight: 900;
+            color: #2a2e3d;
+            font-size: 14px;
+        }
+        .shop2-plant-btn {
+            padding: 6px 12px;
+            background: #eee4c3;
+            border: 2px solid #301a0c;
+            border-radius: 6px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .shop2-plant-btn.selected {
+            background: #8cd44a;
+            border-color: #2a5a0c;
+        }
+        .shop-slot-count {
+            font-weight: 900;
+            font-size: 13px;
+            color: #21150b;
+            text-shadow: 0 1px #fff;
+            margin-top: 2px;
+        }
+        .shop2-zheka-col {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            z-index: 3;
+            width: 600px;
+            height: 720px;
+            max-width: 50vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: flex-end;
+            pointer-events: auto;
+        }
+        .shop2-speech {
+            position: relative;
+            background: #ffffff;
+            color: #2a2e3d;
+            border: 4px solid #000;
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-family: 'Arial', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            line-height: 1.4;
+            text-align: left;
+            margin-bottom: 20px;
+            margin-right: 20px;
+            max-width: 90%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .shop2-speech::after {
+            content: "";
+            position: absolute;
+            bottom: -14px;
+            right: 40px;
+            border-width: 14px 14px 0;
+            border-style: solid;
+            border-color: #000 transparent transparent transparent;
+        }
+        .shop2-speech::before {
+            content: "";
+            position: absolute;
+            bottom: -9px;
+            right: 44px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            z-index: 1;
+        }
+        .shop2-zheka {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            cursor: pointer;
+            object-fit: contain;
+            object-position: bottom right;
+        }
     </style>
 </head>
 <body>
@@ -1200,7 +1331,7 @@
                 </div>
                 <div class="loading-file" id="loadingFile">Подготовка…</div>
             </div>
-            
+
             <div class="pause-btn" id="pauseBtn" title="Пауза">
                 <img src="пауза.png" alt="Пауза">
             </div>
@@ -1208,16 +1339,17 @@
                 <button class="zoom-btn" id="zoomIn">+</button>
                 <button class="zoom-btn" id="zoomOut">-</button>
             </div>
-            
+
             <div class="splash-screen" id="splashScreen">
                 <img class="splash-logo" src="ддщ.webp" alt="Студия">
             </div>
-            
+
             <div class="menu-overlay" id="menuOverlay">
                 <div class="menu-bg"></div>
                 <div class="menu-content">
                     <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
                     <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
+                    <img class="shop-btn" src="э.png" alt="Эчпочмак" id="shop2Btn" style="display: none;">
                     <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px; display: none;">СБРОСИТЬ ПРОГРЕСС</button>
                 </div>
             </div>
@@ -1254,6 +1386,28 @@
                 </div>
             </div>
 
+            <div class="shop2-page" id="shop2Page">
+                <div class="shop2-page-bg"></div>
+                <div class="shop2-page-header">
+                    <button class="shop2-page-back" id="shop2BackBtn">
+                        <img src="exit.png" alt="Выход">
+                    </button>
+                    <div class="shop2-page-coins">
+                        <img src="gifmoney.png" alt="">
+                        <span id="shop2Coins">0</span>
+                    </div>
+                </div>
+                <div class="shop2-page-body">
+                    <div class="shop2-bank" id="shop2Bank"></div>
+                    <div class="shop2-zheka-col">
+                        <div class="shop2-speech" id="shop2Speech">
+                            <div class="tutorial-speech-text" id="shop2SpeechText"></div>
+                        </div>
+                        <img class="shop2-zheka" id="shop2Echpochmak" src="эчпочмак.gif" alt="Эчпочмак">
+                    </div>
+                </div>
+            </div>
+
             <div class="top-bar">
                 <div class="sun-meter">
                     <div class="sun-orb">
@@ -1268,6 +1422,7 @@
             </div>
             <div class="lawn-container">
                 <div class="lawn" id="lawn"></div>
+                <div class="tools-panel" id="toolsPanel"></div>
             </div>
 
             <div class="progress-container" id="progressContainer">
@@ -1281,7 +1436,7 @@
                     <button class="pause-menu-btn" id="resumeBtn">
                         <img src="exit.png" alt="Продолжить">
                     </button>
-                    
+
                     <div class="pause-menu-item">
                         <span class="pause-menu-label">МУЗЫКА</span>
                         <button class="pause-menu-btn" id="musicToggleBtn">
@@ -1313,6 +1468,7 @@
     <script src="account.js"></script>
     <script src="tickets.js"></script>
     <script src="shop.js"></script>
+    <script src="shop2.js"></script>
     <script src="tutorial.js"></script>
 </body>
 </html>
