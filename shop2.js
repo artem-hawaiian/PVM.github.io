@@ -37,10 +37,14 @@
 
     function openShop2() {
         const page = document.getElementById('shop2Page');
-        if (!page || page.classList.contains('open')) return;
+        if (!page) return;
+        if (page.classList.contains('open')) return;
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.add('hidden');
+        if (menu) {
+            menu.classList.add('hidden');
+            menu.style.display = 'none';
+        }
 
         page.classList.add('open');
         renderShelf2();
@@ -60,18 +64,19 @@
         }
 
         const backBtn = document.getElementById('shop2BackBtn');
-        if (backBtn) backBtn.style.display = 'block';
+        if (backBtn) {
+            backBtn.style.display = 'block';
+            backBtn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeShop2();
+            };
+        }
 
         const zheka = document.getElementById('shop2Echpochmak');
         if (zheka && !zheka.dataset.bound) {
             zheka.dataset.bound = '1';
             zheka.addEventListener('click', () => say(randomFraza()));
-        }
-
-        const back = document.getElementById('shop2BackBtn');
-        if (back && !back.dataset.bound) {
-            back.dataset.bound = '1';
-            back.addEventListener('click', closeShop2);
         }
     }
 
@@ -82,7 +87,10 @@
         if (shop2Audio) { shop2Audio.pause(); shop2Audio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.remove('hidden');
+        if (menu) {
+            menu.classList.remove('hidden');
+            menu.style.display = '';
+        }
         window.__isEchpochmakTutorial = false;
 
         if (window.__game && window.__game.audioManager) {
