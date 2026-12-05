@@ -24,10 +24,14 @@
 
     function openShop() {
         const page = document.getElementById('shopPage');
-        if (!page || page.classList.contains('open')) return;
+        if (!page) return;
+        if (page.classList.contains('open')) return;
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.add('hidden');
+        if (menu) {
+            menu.classList.add('hidden');
+            menu.style.display = 'none';
+        }
 
         page.classList.add('open');
         renderShelf();
@@ -47,28 +51,20 @@
         }
 
         const backBtn = document.getElementById('shopBackBtn');
-        if (backBtn) backBtn.style.display = 'block';
+        if (backBtn) {
+            backBtn.style.display = 'block';
+            backBtn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeShop();
+            };
+        }
 
         const zheka = document.getElementById('shopZheka');
         if (zheka && !zheka.dataset.bound) {
             zheka.dataset.bound = '1';
             zheka.addEventListener('click', () => say(randomFraza()));
         }
-
-        const back = document.getElementById('shopBackBtn');
-        if (back && !back.dataset.bound) {
-            back.dataset.bound = '1';
-            back.addEventListener('click', tryCloseShop);
-        }
-    }
-
-    function tryCloseShop() {
-        const acc = window.Account;
-        if (acc && acc.data && acc.data.purchasedPlants && !acc.data.purchasedPlants.includes('peashooter')) {
-            say('У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО');
-            return;
-        }
-        closeShop();
     }
 
     function closeShop() {
@@ -78,7 +74,10 @@
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.remove('hidden');
+        if (menu) {
+            menu.classList.remove('hidden');
+            menu.style.display = '';
+        }
         window.__isTutorialShop = false;
 
         if (window.__game && window.__game.audioManager) {
