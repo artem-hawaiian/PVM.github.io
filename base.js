@@ -434,6 +434,12 @@
                     this.audioManager.playSound('click');
                 }
             }, { passive: true });
+            if (this.dom.gameOverScreen) {
+                this.dom.gameOverScreen.addEventListener('click', () => {
+                    if (this.dom.gameOverScreen.classList.contains('hidden')) return;
+                    this.returnToMenu();
+                });
+            }
         }
 
         renderSeedBank() {
@@ -725,23 +731,19 @@
         }
 
         winGame() {
-         if (!this.gameRunning || this.roundWon) return;
-         this.gameRunning = false;
-         this.roundWon = true;
-         this.stopAllTimers();
-         this.audioManager.stopBackground();
-         this.audioManager.playSound('win');
-         if (window.Account && window.Account.data) {
-             window.Account.data.round = (window.Account.data.round || 1) + 1;
-         if (window.Account.data.round > window.Account.data.progress.bestWave) {
-             window.Account.data.progress.bestWave = window.Account.data.round;
-         }
-        window.Account.emit();
-       }
-         setTimeout(() => {
-         location.reload();
-       }, 3000);
-          }
+            if (!this.gameRunning || this.roundWon) return;
+            this.gameRunning = false;
+            this.roundWon = true;
+            this.stopAllTimers();
+            this.audioManager.stopBackground();
+            this.audioManager.playSound('win');
+            if (window.Account && window.Account.data) {
+                window.Account.data.round = (window.Account.data.round || 1) + 1;
+                if (window.Account.data.round > window.Account.data.progress.bestWave) {
+                    window.Account.data.progress.bestWave = window.Account.data.round;
+                }
+                window.Account.emit();
+            }
             const head = document.createElement('img');
             head.src = IMAGES.zondre_head;
             head.dataset.winHead = '1';
