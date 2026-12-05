@@ -3,7 +3,7 @@
 
     const ECHPOCHMAK_FRAZY = [
         'Тут улучшения и предметы.',
-        'Хочешь стать сильнее? Покупай',
+        'Хочешь стать сильнее?  Плати.',
         'У меня всё честно, без обмана.',
         'Лопата помогает убрать растение. Кирпич бьёт зондре.',
         'Улучшения работают на всё поле.',
@@ -46,7 +46,7 @@
         renderShelf2();
         updateCoins2();
 
-        if (window.__game && window.__game.audioManager.musicEnabled) {
+        if (window.__game && window.__game.audioManager && window.__game.audioManager.musicEnabled) {
             try {
                 shop2Audio = new Audio('shop2.mp3');
                 shop2Audio.loop = true;
@@ -82,7 +82,8 @@
         if (shop2Audio) { shop2Audio.pause(); shop2Audio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu && !window.__isEchpochmakTutorial) menu.classList.remove('hidden');
+        if (menu) menu.classList.remove('hidden');
+        window.__isEchpochmakTutorial = false;
 
         if (window.__game && window.__game.audioManager) {
             try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
@@ -95,7 +96,7 @@
     }
 
     function getUpgrades2() {
-        if (!window.Account) return null;
+        if (!window.Account || !window.Account.data) return null;
         if (!window.Account.data.upgrades) {
             window.Account.data.upgrades = {
                 damage: {},
@@ -109,7 +110,7 @@
     }
 
     function getTools2() {
-        if (!window.Account) return null;
+        if (!window.Account || !window.Account.data) return null;
         if (!window.Account.data.purchasedTools) {
             window.Account.data.purchasedTools = [];
         }
@@ -119,7 +120,7 @@
     function buyUpgrade(item) {
         const acc = window.Account;
         const up = getUpgrades2();
-        if (!acc || !up) return;
+        if (!acc || !up || !acc.data) return;
 
         if (item.id === 'damage' || item.id === 'health') {
             if (!selectedPlantForDamage) {
@@ -168,7 +169,7 @@
     function buyTool(item) {
         const acc = window.Account;
         const tools = getTools2();
-        if (!acc || !tools) return;
+        if (!acc || !tools || !acc.data) return;
 
         if (item.once && tools.includes(item.id)) {
             say('Это уже куплено.');
@@ -191,7 +192,7 @@
 
     function renderShelf2() {
         const shelf = document.getElementById('shop2Bank');
-        if (!shelf || !window.Account) return;
+        if (!shelf || !window.Account || !window.Account.data) return;
         const acc = window.Account;
         const up = getUpgrades2();
         const tools = getTools2();
@@ -199,6 +200,24 @@
         shelf.innerHTML = '';
         const grid = document.createElement('div');
         grid.className = 'shop-grid';
+
+        if (!acc.data.purchasedPlants.includes('echpochmak')) {
+            const echpochmakSlot = document.createElement('div');
+            echpochmakSlot.className = 'shop-slot';
+            echpochmakSlot.innerHTML = `
+                <img class="shop-slot-img" src="э.png" alt="Эчпочмак">
+                <div class="shop-slot-tag"><span>ПОДАРОК</span></div>
+                <button class="shop-detail-buy">ЗАБРАТЬ</button>
+            `;
+            echpochmakSlot.addEventListener('click', () => {
+                acc.data.purchasedPlants.push('echpochmak');
+                acc.emit();
+                say('Держи подарок. Это растение эчпочмак.');
+                if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
+                renderShelf2();
+            });
+            grid.appendChild(echpochmakSlot);
+        }
 
         const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
         const purchasedPlants = acc.data.purchasedPlants.filter(t => plantTypes.includes(t));
