@@ -24,12 +24,15 @@
 
     function getDamageBonus(type) {
         const up = getUpgrades();
-        return (up.damage && up.damage[type]) ? up.damage[type] : 0;
+        const cards = (up.damage && up.damage[type]) ? up.damage[type] : 0;
+        return cards * 10;
     }
 
     function getHealthBonus(type) {
         const up = getUpgrades();
-        return (up.health && up.health[type]) ? up.health[type] : 0;
+        const cards = (up.health && up.health[type]) ? up.health[type] : 0;
+        if (type === 'egg') return cards * 200;
+        return cards * 25;
     }
 
     function getChewReduction() {
@@ -366,9 +369,6 @@
         this.audioManager.playSound('boom');
 
         const boomLevel = getBoomLevel();
-        const dmgBonus = mina.dmgBonus || 0;
-        const baseDmg = MINA_DAMAGE + dmgBonus;
-        const secondDmg = MINA_DAMAGE_SECOND + dmgBonus;
 
         let offsets;
         if (boomLevel >= 2) {
@@ -376,27 +376,24 @@
         } else if (boomLevel >= 1) {
             offsets = [[0,0],[-1,0],[1,0],[0,-1],[0,1]];
         } else {
-            offsets = [[0,0],[-1,0],[1,0]];
+            offsets = [[0,0]];
         }
 
-        const hitZombies = (damage) => {
+        const hitZombies = () => {
             this.zombies.slice().forEach(zombie => {
-                if (!zombie.alive || zombie.row !== row) return;
+                if (!zombie.alive) return;
                 const zombieCol = Math.floor(zombie.x / this.cellWidth);
+                const rowDiff = zombie.row - row;
                 for (const [dr, dc] of offsets) {
-                    if (zombieCol === col + dc) {
-                        this.damageZombie(zombie, damage);
+                    if (rowDiff === dr && zombieCol === col + dc) {
+                        this.damageZombie(zombie, 99999);
                         break;
                     }
                 }
             });
         };
 
-        hitZombies(baseDmg);
-        this.timeouts.push(setTimeout(() => {
-            if (!this.gameRunning) return;
-            hitZombies(secondDmg);
-        }, MINA_SECOND_HIT_DELAY));
+        hitZombies();
 
         if (mina.element && mina.element.parentNode) mina.element.remove();
         this.plants[row][col] = null;
