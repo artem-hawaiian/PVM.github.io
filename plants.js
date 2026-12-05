@@ -251,6 +251,9 @@
                                     if (capturedZombie.element.parentNode) capturedZombie.element.remove();
                                     const idx = this.zombies.indexOf(capturedZombie);
                                     if (idx > -1) this.zombies.splice(idx, 1);
+                                    if (window.Tickets) window.Tickets.onZombieKilled(capturedZombie.row, capturedZombie.x);
+                                    this.killedZombies++;
+                                    this.updateProgressBar();
                                 }
                                 plant.state = 'chew';
                                 plant.element.src = IMAGES.ushlepok_chew;
