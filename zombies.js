@@ -56,7 +56,7 @@
                 const enterX = rightCol * this.cellWidth;
                 if (zombie.x <= enterX + this.cellWidth) {
                     zombie.hasEntered = true;
-                    
+
                     if (!this.firstZombieEntered) {
                         this.firstZombieEntered = true;
                         this.audioManager.playSound('zombie');
@@ -184,9 +184,9 @@
             zombie.element.remove();
             const idx = this.zombies.indexOf(zombie);
             if (idx > -1) this.zombies.splice(idx, 1);
-            
+
             if (window.Tickets) window.Tickets.onZombieKilled(zombie.row, zombie.x);
-            
+
             this.killedZombies++;
             this.updateProgressBar();
         }
