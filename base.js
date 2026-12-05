@@ -401,6 +401,7 @@
             const splash = this.dom.splashScreen;
             const menu = this.dom.menuOverlay;
             const startBtn = this.dom.startBtn;
+            this.dom.menuOverlay.style.zIndex = '';
             splash.classList.remove('hidden');
             menu.classList.add('hidden');
             setTimeout(() => {
@@ -439,6 +440,7 @@
             if (this.dom.gameOverScreen) {
                 this.dom.gameOverScreen.addEventListener('click', () => {
                     if (this.dom.gameOverScreen.classList.contains('hidden')) return;
+                    this.dom.gameOverScreen.classList.add('hidden');
                     this.returnToMenu();
                 });
             }
@@ -712,6 +714,8 @@
             this.stopAllTimers();
             this.audioManager.stopBackground();
             this.audioManager.playSound('gameover');
+            if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
+            if (this.dom.topBar) this.dom.topBar.style.display = 'none';
             const go = this.dom.gameOverScreen;
             if (go) go.classList.remove('hidden');
         }
@@ -730,6 +734,7 @@
             this.resetField();
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
+            this.dom.menuOverlay.style.zIndex = '2000';
             this.dom.menuOverlay.classList.remove('hidden');
             this.audioManager.playMenuMusic();
         }
