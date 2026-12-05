@@ -5,6 +5,7 @@
     let isInShop = false;
     let tutorialFinished = false;
     let playerName = "ИГРОК";
+    let echpochmakTutorialActive = false;
 
     window.addEventListener('load', () => {
         const splash = document.getElementById('splashScreen');
@@ -12,7 +13,7 @@
         const tryInit = () => {
             const splashHidden = splash && splash.classList.contains('hidden');
             const menuShown = menu && !menu.classList.contains('hidden');
-            if (splashHidden && menuShown) {
+            if (splashHidden && menuShown && window.Account) {
                 initTutorial();
             } else {
                 setTimeout(tryInit, 200);
@@ -164,4 +165,49 @@
         if (startBtn) startBtn.style.display = 'block';
         if (shopBtn) shopBtn.style.display = 'block';
     }
+
+    function startEchpochmakTutorial() {
+        if (echpochmakTutorialActive) return;
+        if (!window.Account) return;
+        if (window.Account.data.purchasedPlants.includes('echpochmak')) return;
+        echpochmakTutorialActive = true;
+        window.__isEchpochmakTutorial = true;
+
+        const tut = document.getElementById('tutorialOverlay');
+        const textEl = document.getElementById('tutorialSpeechText');
+        const nextBtn = document.getElementById('tutorialSpeechNext');
+        const closeBtn = document.getElementById('tutorialSpeechClose');
+        const shop2Btn = document.getElementById('shop2Btn');
+
+        if (tut) tut.classList.add('open');
+        if (textEl) textEl.textContent = 'Привет. Я эчпочмак. Зайди в мой магазин, там тебя ждёт подарок.';
+        if (nextBtn) {
+            nextBtn.style.display = 'block';
+            nextBtn.onclick = () => {
+                if (tut) tut.classList.remove('open');
+                if (shop2Btn) shop2Btn.style.display = 'block';
+                nextBtn.style.display = 'none';
+                if (closeBtn) closeBtn.style.display = 'flex';
+            };
+        }
+        if (closeBtn) {
+            closeBtn.onclick = () => {
+                if (tut) tut.classList.remove('open');
+                if (shop2Btn) shop2Btn.style.display = 'block';
+            };
+        }
+
+        if (shop2Btn) {
+            shop2Btn.addEventListener('click', () => {
+                window.__isEchpochmakTutorial = true;
+                setTimeout(() => {
+                    if (window.Shop2) window.Shop2.open();
+                    const sp = document.getElementById('shop2SpeechText');
+                    if (sp) sp.textContent = 'Держи подарок. Это растение эчпочмак. Бесплатно.';
+                }, 100);
+            }, true);
+        }
+    }
+
+    window.TutorialEchpochmak = { start: startEchpochmakTutorial };
 })();
