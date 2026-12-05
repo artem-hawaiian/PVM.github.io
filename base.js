@@ -37,7 +37,11 @@
         mina_armed: 'mina.webp',
         explosion: 'boom123.gif',
         loil: 'loil.png',
-        zondre_head: 'loil.png'
+        zondre_head: 'loil.png',
+        shovel: 'лопата.png',
+        brick: 'кирпич.png',
+        echpochmak: 'эчпочмак.gif',
+        echpochmak_slot: 'э.png'
     };
 
     const AUDIO_FILES = {
@@ -113,9 +117,10 @@
                 const menuOverlay = document.getElementById('menuOverlay');
                 const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
                 const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
+                const shop2Open = document.getElementById('shop2Page') && document.getElementById('shop2Page').classList.contains('open');
                 const pauseMenu = document.getElementById('pauseMenu');
                 const isPaused = pauseMenu && pauseMenu.classList.contains('open');
-                if (shopOpen || isPaused) return this.musicEnabled;
+                if (shopOpen || shop2Open || isPaused) return this.musicEnabled;
                 if (inMenu) this.playMenuMusic();
                 else this.playBackground();
             }
@@ -172,6 +177,7 @@
         constructor() {
             this.sunCount = 150;
             this.selectedPlant = null;
+            this.selectedTool = null;
             this.gameRunning = false;
             this.isPaused = false;
             this.rows = 5;
@@ -196,6 +202,8 @@
             this.firstZombieEntered = false;
             this.roundWon = false;
             this.spawnTimeout = null;
+            this._gameOverTimeout = null;
+            this.toolCooldowns = { shovel: 0, brick: 0 };
 
             this.dom = {
                 ghostPlant: document.getElementById('ghostPlant'),
@@ -225,7 +233,8 @@
                 zoomOut: document.getElementById('zoomOut'),
                 gameOverScreen: document.getElementById('gameOverScreen'),
                 lawnContainer: document.querySelector('.lawn-container'),
-                topBar: document.querySelector('.top-bar')
+                topBar: document.querySelector('.top-bar'),
+                toolsPanel: document.getElementById('toolsPanel')
             };
 
             this.adjustScale();
@@ -235,8 +244,8 @@
         }
 
         adjustScale() {
-            const visualW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-            const visualH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const visualW = (window.visualViewport && window.visualViewport.width) || document.documentElement.clientWidth || window.innerWidth;
+            const visualH = (window.visualViewport && window.visualViewport.height) || document.documentElement.clientHeight || window.innerHeight;
             const scale = Math.min(visualW / 1280, visualH / 800) * this._zoom;
             this.gameContainer.style.setProperty('--game-scale', scale);
             this._scale = scale;
@@ -261,7 +270,9 @@
                 'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
                 'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
                 'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
-                'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png'
+                'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png',
+                'э.png', 'эчпочмак.gif', 'damage up.png', 'heath up.png', 'cooldown up.png',
+                'amamam up.png', 'boom up.png', 'лопата.png', 'кирпич.png', 'shop2 button.png'
             ];
             const unique = [...new Set(urls)];
             const total = unique.length;
@@ -401,12 +412,19 @@
             const splash = this.dom.splashScreen;
             const menu = this.dom.menuOverlay;
             const startBtn = this.dom.startBtn;
-            this.dom.menuOverlay.style.zIndex = '';
             splash.classList.remove('hidden');
             menu.classList.add('hidden');
             setTimeout(() => {
                 splash.classList.add('hidden');
                 menu.classList.remove('hidden');
+                const startB = document.getElementById('startBtn');
+                const shopB = document.getElementById('shopBtn');
+                const shop2B = document.getElementById('shop2Btn');
+                if (startB) startB.style.display = 'block';
+                if (shopB) shopB.style.display = 'block';
+                if (shop2B && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
+                    shop2B.style.display = 'block';
+                }
                 this.audioManager.playMenuMusic();
             }, 2000);
             startBtn.addEventListener('click', () => {
@@ -421,6 +439,12 @@
                     if (window.Shop) window.Shop.open();
                 });
             }
+            const shop2Btn = document.getElementById('shop2Btn');
+            if (shop2Btn) {
+                shop2Btn.addEventListener('click', () => {
+                    if (window.Shop2) window.Shop2.open();
+                });
+            }
         }
 
         init() {
@@ -431,8 +455,9 @@
             this.setupPauseMenu();
             this.setupZoom();
             this.renderSeedBank();
+            this.renderToolsPanel();
             document.addEventListener('click', (e) => {
-                const target = e.target.closest('button, .pause-menu-btn, .tutorial-speech-next, .tutorial-speech-close, .seed, .shop-slot, .sun, .pause-btn, .shop-btn, .start-btn');
+                const target = e.target.closest('button, .pause-menu-btn, .tutorial-speech-next, .tutorial-speech-close, .seed, .shop-slot, .sun, .pause-btn, .shop-btn, .start-btn, .tool-slot');
                 if (target) {
                     this.audioManager.playSound('click');
                 }
@@ -480,6 +505,71 @@
             this.updateSeedButtons();
         }
 
+        renderToolsPanel() {
+            const panel = this.dom.toolsPanel;
+            if (!panel || !window.Account) return;
+            panel.innerHTML = '';
+            const acc = window.Account;
+            if (acc.data.purchasedTools && acc.data.purchasedTools.includes('shovel')) {
+                const shovel = document.createElement('div');
+                shovel.className = 'tool-slot';
+                shovel.id = 'toolShovel';
+                shovel.dataset.tool = 'shovel';
+                shovel.innerHTML = `<img src="лопата.png" alt="Лопата"><div class="tool-cooldown" id="toolCooldownShovel"></div>`;
+                shovel.addEventListener('click', () => this.toggleToolSelection('shovel'));
+                panel.appendChild(shovel);
+            }
+            if (acc.data.purchasedTools && acc.data.purchasedTools.includes('brick')) {
+                const brick = document.createElement('div');
+                brick.className = 'tool-slot';
+                brick.id = 'toolBrick';
+                brick.dataset.tool = 'brick';
+                brick.innerHTML = `<img src="кирпич.png" alt="Кирпич"><div class="tool-cooldown" id="toolCooldownBrick"></div>`;
+                brick.addEventListener('click', () => this.toggleToolSelection('brick'));
+                panel.appendChild(brick);
+            }
+        }
+
+        toggleToolSelection(tool) {
+            if (!this.gameRunning || this.isPaused) return;
+            if (this.isToolOnCooldown(tool)) return;
+            if (this.selectedTool === tool) {
+                this.selectedTool = null;
+                this.dom.ghostPlant.style.display = 'none';
+            } else {
+                this.selectedTool = tool;
+                this.selectedPlant = null;
+                this.dom.ghostPlant.src = tool === 'shovel' ? 'лопата.png' : 'кирпич.png';
+            }
+            this.updateSeedButtons();
+            this.updateToolButtons();
+        }
+
+        isToolOnCooldown(tool) {
+            return Date.now() < this.toolCooldowns[tool];
+        }
+
+        updateToolButtons() {
+            const shovel = document.getElementById('toolShovel');
+            const brick = document.getElementById('toolBrick');
+            if (shovel) shovel.classList.toggle('selected', this.selectedTool === 'shovel');
+            if (brick) brick.classList.toggle('selected', this.selectedTool === 'brick');
+        }
+
+        updateToolCooldownVisuals() {
+            const now = Date.now();
+            const shovelCd = document.getElementById('toolCooldownShovel');
+            const brickCd = document.getElementById('toolCooldownBrick');
+            if (shovelCd) {
+                const remaining = this.toolCooldowns.shovel - now;
+                shovelCd.style.height = remaining > 0 ? ((remaining / 5000) * 100) + '%' : '0%';
+            }
+            if (brickCd) {
+                const remaining = this.toolCooldowns.brick - now;
+                brickCd.style.height = remaining > 0 ? ((remaining / 30000) * 100) + '%' : '0%';
+            }
+        }
+
         createLawn() {
             const lawn = this.dom.lawn;
             lawn.innerHTML = '';
@@ -521,10 +611,13 @@
             this.dom.lawn.addEventListener('click', (e) => {
                 if (this.isPaused) return;
                 const cell = e.target.closest('.cell');
-                if (cell) this.onCellClick(cell);
+                if (cell) {
+                    if (this.selectedTool) this.onToolUse(cell);
+                    else this.onCellClick(cell);
+                }
             });
             const moveGhost = (clientX, clientY) => {
-                if (this.selectedPlant && this.gameRunning && !this.isPaused) {
+                if ((this.selectedPlant || this.selectedTool) && this.gameRunning && !this.isPaused) {
                     const scale = this._scale || 1;
                     this.dom.ghostPlant.style.display = 'block';
                     this.dom.ghostPlant.style.left = (clientX / scale) + 'px';
@@ -543,10 +636,59 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     this.selectedPlant = null;
+                    this.selectedTool = null;
                     this.updateSeedButtons();
+                    this.updateToolButtons();
                     this.dom.ghostPlant.style.display = 'none';
                 }
             });
+        }
+
+        onToolUse(cell) {
+            if (!this.selectedTool || !this.gameRunning || this.isPaused) return;
+            const row = parseInt(cell.dataset.row, 10);
+            const col = parseInt(cell.dataset.col, 10);
+            if (this.selectedTool === 'shovel') {
+                const plant = this.plants[row][col];
+                if (!plant) return;
+                plant.element.remove();
+                this.plants[row][col] = null;
+                cell.classList.remove('occupied');
+                this.toolCooldowns.shovel = Date.now() + 5000;
+                this.audioManager.playSound('planting');
+                this.selectedTool = null;
+                this.dom.ghostPlant.style.display = 'none';
+                this.updateToolButtons();
+            } else if (this.selectedTool === 'brick') {
+                const zombie = this.zombies.find(z => {
+                    if (!z.alive || z.row !== row) return false;
+                    const zc = Math.floor((z.x + 50) / this.cellWidth);
+                    return zc === col;
+                });
+                if (zombie) {
+                    this.audioManager.playSound('hit');
+                    this.flashElement(zombie.element, 'flash-white', 300);
+                    if (zombie.hasCone) {
+                        zombie.hasCone = false;
+                        zombie.hp = ZOMBIE_HP;
+                        this.onConeDestroyed(zombie);
+                    } else {
+                        this.damageZombie(zombie, 9999);
+                    }
+                } else {
+                    const plant = this.plants[row][col];
+                    if (plant) {
+                        plant.element.remove();
+                        this.plants[row][col] = null;
+                        cell.classList.remove('occupied');
+                    }
+                }
+                this.toolCooldowns.brick = Date.now() + 30000;
+                this.audioManager.playSound('boom');
+                this.selectedTool = null;
+                this.dom.ghostPlant.style.display = 'none';
+                this.updateToolButtons();
+            }
         }
 
         getScale() { return this._scale || 1; }
@@ -580,9 +722,11 @@
                 this.dom.ghostPlant.style.display = 'none';
             } else {
                 this.selectedPlant = type;
+                this.selectedTool = null;
                 this.dom.ghostPlant.src = this.getPlantImage(type);
             }
             this.updateSeedButtons();
+            this.updateToolButtons();
         }
 
         updateSeedButtons() {
@@ -599,11 +743,14 @@
         updateCooldownVisuals() {
             const now = Date.now();
             const cooldowns = this.dom.cooldowns || {};
+            const bonus = (window.Account && window.Account.data && window.Account.data.upgrades && window.Account.data.upgrades.cooldown) || 0;
+            const reduction = Math.min(0.5, bonus * 0.05);
             for (const type of ALL_PLANT_TYPES) {
                 const el = cooldowns[type];
                 if (!el) continue;
+                const total = PLANT_COOLDOWNS[type] * (1 - reduction);
                 const remaining = this.plantCooldowns[type] - now;
-                el.style.height = remaining > 0 ? ((remaining / PLANT_COOLDOWNS[type]) * 100) + '%' : '0%';
+                el.style.height = remaining > 0 ? ((remaining / total) * 100) + '%' : '0%';
             }
         }
 
@@ -617,7 +764,9 @@
             if (this.isOnCooldown(this.selectedPlant)) return;
             const plantedType = this.selectedPlant;
             this.sunCount -= cost;
-            this.plantCooldowns[plantedType] = Date.now() + PLANT_COOLDOWNS[plantedType];
+            const bonus = (window.Account && window.Account.data && window.Account.data.upgrades && window.Account.data.upgrades.cooldown) || 0;
+            const reduction = Math.min(0.5, bonus * 0.05);
+            this.plantCooldowns[plantedType] = Date.now() + PLANT_COOLDOWNS[plantedType] * (1 - reduction);
             this.updateSunDisplay();
             this.audioManager.playSound('planting');
             this.plantOnCell(row, col, plantedType);
@@ -683,10 +832,12 @@
         resetField() {
             if (this.spawnTimeout) { clearTimeout(this.spawnTimeout); this.spawnTimeout = null; }
             this.selectedPlant = null;
+            this.selectedTool = null;
             this.dom.ghostPlant.style.display = 'none';
             this.sunCount = 150;
             this.updateSunDisplay();
             this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
+            this.toolCooldowns = { shovel: 0, brick: 0 };
             this.updateCooldownVisuals();
             this.zombies.forEach(z => { if (z.element) z.element.remove(); });
             this.zombies = [];
@@ -698,6 +849,7 @@
             this.createLawn();
             this.createMowers();
             this.renderSeedBank();
+            this.renderToolsPanel();
         }
 
         stopAllTimers() {
@@ -706,6 +858,7 @@
             this.intervals = [];
             this.timeouts = [];
             if (this.spawnTimeout) { clearTimeout(this.spawnTimeout); this.spawnTimeout = null; }
+            if (this._gameOverTimeout) { clearTimeout(this._gameOverTimeout); this._gameOverTimeout = null; }
         }
 
         gameOver() {
@@ -716,8 +869,15 @@
             this.audioManager.playSound('gameover');
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
+            if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'none';
             const go = this.dom.gameOverScreen;
             if (go) go.classList.remove('hidden');
+            this._gameOverTimeout = setTimeout(() => {
+                if (go && !go.classList.contains('hidden')) {
+                    go.classList.add('hidden');
+                    this.returnToMenu();
+                }
+            }, 4000);
         }
 
         returnToMenu() {
@@ -734,8 +894,16 @@
             this.resetField();
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
-            this.dom.menuOverlay.style.zIndex = '2000';
+            if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'none';
             this.dom.menuOverlay.classList.remove('hidden');
+            const startBtn = document.getElementById('startBtn');
+            const shopBtn = document.getElementById('shopBtn');
+            const shop2Btn = document.getElementById('shop2Btn');
+            if (startBtn) startBtn.style.display = 'block';
+            if (shopBtn) shopBtn.style.display = 'block';
+            if (shop2Btn && window.Account && window.Account.data.purchasedPlants.includes('echpochmak')) {
+                shop2Btn.style.display = 'block';
+            }
             this.audioManager.playMenuMusic();
         }
 
@@ -751,6 +919,7 @@
                 if (window.Account.data.round > window.Account.data.progress.bestWave) {
                     window.Account.data.progress.bestWave = window.Account.data.round;
                 }
+                window.Account.data.totalWins = (window.Account.data.totalWins || 0) + 1;
                 window.Account.emit();
             }
             const head = document.createElement('img');
@@ -777,17 +946,24 @@
                 head.style.opacity = '0';
                 setTimeout(doReturn, 500);
             });
+            if (window.Account && window.Account.data.totalWins === 3 && window.TutorialEchpochmak) {
+                setTimeout(() => {
+                    if (window.TutorialEchpochmak) window.TutorialEchpochmak.start();
+                }, 3000);
+            }
         }
 
         startGame() {
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = '';
             if (this.dom.topBar) this.dom.topBar.style.display = '';
+            if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'flex';
             this.gameRunning = true;
             this.isPaused = false;
             this.roundWon = false;
             this.spawnedZombies = 0;
             this.killedZombies = 0;
             this.firstZombieEntered = false;
+            this.toolCooldowns = { shovel: 0, brick: 0 };
             this.recalcCellSize();
             const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
             this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
@@ -816,6 +992,7 @@
                 this.checkUshlepoks();
                 this.checkMinas();
                 this.updateCooldownVisuals();
+                this.updateToolCooldownVisuals();
             }, 100);
             this.intervals.push(gameLoop);
         }
@@ -853,5 +1030,9 @@
     window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
     window.addEventListener('load', () => {
         window.__game = new window.Game();
+        setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 100);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 300);
+        });
     });
 })();
