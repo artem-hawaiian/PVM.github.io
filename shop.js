@@ -27,13 +27,16 @@
         if (!page || page.classList.contains('open')) return;
 
         const menu = document.getElementById('menuOverlay');
-        if (menu) menu.classList.add('hidden');
+        if (menu) {
+            menu.classList.add('hidden');
+            menu.style.display = 'none';
+        }
 
         page.classList.add('open');
         renderShelf();
         updateCoins();
 
-        if (window.__game && window.__game.audioManager.musicEnabled) {
+        if (window.__game && window.__game.audioManager && window.__game.audioManager.musicEnabled) {
             try {
                 shopAudio = new Audio('shop2.mp3');
                 shopAudio.loop = true;
@@ -54,21 +57,6 @@
             zheka.dataset.bound = '1';
             zheka.addEventListener('click', () => say(randomFraza()));
         }
-
-        const back = document.getElementById('shopBackBtn');
-        if (back && !back.dataset.bound) {
-            back.dataset.bound = '1';
-            back.addEventListener('click', tryCloseShop);
-        }
-    }
-
-    function tryCloseShop() {
-        const acc = window.Account;
-        if (acc && !acc.data.purchasedPlants.includes('peashooter')) {
-            say('У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО');
-            return;
-        }
-        closeShop();
     }
 
     function closeShop() {
@@ -78,10 +66,20 @@
         if (shopAudio) { shopAudio.pause(); shopAudio = null; }
 
         const menu = document.getElementById('menuOverlay');
-        if (menu && !window.__isTutorialShop) menu.classList.remove('hidden');
+        if (menu) {
+            menu.classList.remove('hidden');
+            menu.style.display = '';
+        }
+
+        const wasTutorial = window.__isTutorialShop;
+        window.__isTutorialShop = false;
 
         if (window.__game && window.__game.audioManager) {
             try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
+        }
+
+        if (wasTutorial && window.Tutorial && window.Tutorial.onShopClosed) {
+            window.Tutorial.onShopClosed();
         }
     }
 
@@ -131,7 +129,7 @@
         const shelf = document.getElementById('shopBank');
         if (!shelf) return;
         const acc = window.Account;
-        if (!acc) return;
+        if (!acc || !acc.data) return;
 
         shelf.innerHTML = '';
         const grid = document.createElement('div');
@@ -191,6 +189,16 @@
 
         shelf.appendChild(grid);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const back = document.getElementById('shopBackBtn');
+        if (back) {
+            back.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                closeShop();
+            }, true);
+        }
+    });
 
     window.Shop = { open: openShop, close: closeShop, SHOP_PLANTS };
 })();
