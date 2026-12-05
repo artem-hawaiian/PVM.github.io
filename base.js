@@ -80,7 +80,7 @@
     const MINA_SECOND_HIT_DELAY = 500;
     const MINA_HP = 300;
     const ALL_PLANT_TYPES = ['sunflower', 'peashooter', 'egg', 'ushlepok', 'mina'];
-    const TOTAL_ZOMBIES = 10; 
+    const TOTAL_ZOMBIES = 10;
 
     class AudioManager {
         constructor() {
@@ -115,7 +115,6 @@
                 const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
                 const pauseMenu = document.getElementById('pauseMenu');
                 const isPaused = pauseMenu && pauseMenu.classList.contains('open');
-                
                 if (shopOpen || isPaused) return this.musicEnabled;
                 if (inMenu) this.playMenuMusic();
                 else this.playBackground();
@@ -250,550 +249,574 @@
         preloadAssets() {
             const urls = [
                 ...Object.values(IMAGES).filter(u => !u.startsWith('http')),
-Используйте код с осторожностью.
-...Object.values(AUDIO_FILES),
-'menu.mp3', 'yes.png', 'no.png', 'ддщ.webp', 'играть.png', 'фон1.png', 'three.png',
-'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
-'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
-'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
-'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
-'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png'
-];
-const unique = [...new Set(urls)];
-const total = unique.length;
-const progressEl = this.dom.loadingProgress;
-const barFill = this.dom.loadingBarFill;
-const barZombie = this.dom.loadingZombie;
-const fileEl = this.dom.loadingFile;
-const perFile = unique.map(url => ({ url, pct: 0, done: false }));
-let completed = false;
-const computeOverall = () => {
-const sum = perFile.reduce((acc, f) => acc + (f.done ? 100 : f.pct), 0);
-return total ? sum / total : 100;
-};
-const render = (currentName, currentPct) => {
-const overall = computeOverall();
-const doneCount = perFile.filter(f => f.done).length;
-progressEl.textContent = ${doneCount} / ${total}  (${overall.toFixed(0)}%);
-barFill.style.width = overall + '%';
-barZombie.style.left = overall + '%';
-if (currentName) fileEl.textContent = ${currentName} — ${Math.min(100, currentPct).toFixed(0)}%;
-};
-render();
-const finish = () => {
-if (completed) return;
-completed = true;
-perFile.forEach(f => { f.done = true; f.pct = 100; });
-render('Готово', 100);
-setTimeout(() => {
-this.dom.loadingScreen.classList.add('hidden');
-this.setupSplashAndMenu();
-}, 400);
-};
-if (total === 0) { finish(); return; }
-const checkDone = () => { if (perFile.every(f => f.done)) finish(); };
-perFile.forEach(entry => {
-const url = entry.url;
-const isAudio = /.(mp3|wav|ogg)$/i.test(url);
-const isVideo = /.(webm|mp4)$/i.test(url);
-let el;
-const onProgress = (loaded, totalBytes) => {
-if (entry.done) return;
-entry.pct = totalBytes > 0 ? Math.min(99, (loaded / totalBytes) * 100) : Math.min(99, entry.pct + 1);
-render(url, entry.pct);
-};
-const onLoad = () => {
-if (entry.done) return;
-entry.done = true; entry.pct = 100;
-render(url, 100); checkDone();
-};
-const onError = () => {
-if (entry.done) return;
-entry.done = true; entry.pct = 100;
-render(url, 100); checkDone();
-};
-if (isAudio) {
-el = new Audio();
-el.addEventListener('progress', () => {
-if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration);
-});
-el.addEventListener('canplaythrough', onLoad, { once: true });
-el.addEventListener('error', onError, { once: true });
-el.addEventListener('stalled', onError, { once: true });
-el.src = url; el.load();
-} else if (isVideo) {
-el = document.createElement('video');
-el.addEventListener('progress', () => {
-if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration);
-});
-el.addEventListener('loadeddata', onLoad, { once: true });
-el.addEventListener('canplaythrough', onLoad, { once: true });
-el.addEventListener('error', onError, { once: true });
-el.src = url; el.load();
-} else {
-el = new Image();
-el.addEventListener('load', onLoad, { once: true });
-el.addEventListener('error', onError, { once: true });
-el.src = url;
-}
-setTimeout(() => { if (!entry.done) onError(); }, 30000);
-});
-setTimeout(() => { if (!completed) finish(); }, 35000);
-}
-setupPauseMenu() {
-const pBtn = this.dom.pauseBtn;
-const pMenu = this.dom.pauseMenu;
-if (!pBtn || !pMenu) return;
-pBtn.addEventListener('click', () => {
-if (this.isPaused) return;
-this.isPaused = true;
-this.audioManager.playSound('pause');
-pMenu.classList.add('open');
-});
-this.dom.resumeBtn.addEventListener('click', () => {
-pMenu.classList.remove('open');
-this.isPaused = false;
-});
-pMenu.addEventListener('click', (e) => {
-if (e.target === pMenu) {
-pMenu.classList.remove('open');
-this.isPaused = false;
-}
-});
-this.dom.musicToggleBtn.addEventListener('click', () => {
-const enabled = this.audioManager.toggleMusic();
-this.dom.musicToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
-});
-this.dom.soundToggleBtn.addEventListener('click', () => {
-const enabled = this.audioManager.toggleSound();
-this.dom.soundToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
-});
-this.dom.resetProgressBtnPause.addEventListener('click', () => {
-const confirmed = confirm('Точно сбросить прогресс?');
-if (confirmed) {
-localStorage.clear();
-location.reload();
-}
-});
-}
-setupZoom() {
-this.dom.zoomIn.addEventListener('click', () => {
-if (this._zoom < 1.5) {
-this._zoom += 0.1;
-this.adjustScale();
-}
-});
-this.dom.zoomOut.addEventListener('click', () => {
-if (this._zoom > 0.5) {
-this._zoom -= 0.1;
-this.adjustScale();
-}
-});
-}
-setupSplashAndMenu() {
-const splash = this.dom.splashScreen;
-const menu = this.dom.menuOverlay;
-const startBtn = this.dom.startBtn;
-splash.classList.remove('hidden');
-menu.classList.add('hidden');
-setTimeout(() => {
-splash.classList.add('hidden');
-menu.classList.remove('hidden');
-this.audioManager.playMenuMusic();
-}, 2000);
-startBtn.addEventListener('click', () => {
-this.audioManager.stopMenuMusic();
-menu.classList.add('hidden');
-this.startGame();
-if (this.audioManager.musicEnabled) this.audioManager.playBackground();
-});
-const shopBtn = document.getElementById('shopBtn');
-if (shopBtn) {
-shopBtn.addEventListener('click', () => {
-if (window.Shop) window.Shop.open();
-});
-}
-}
-init() {
-this.createLawn();
-this.createMowers();
-this.bindEvents();
-this.updateSunDisplay();
-this.setupPauseMenu();
-this.setupZoom();
-this.renderSeedBank();
-document.addEventListener('click', (e) => {
-const target = e.target.closest('button, .pause-menu-btn, .tutorial-speech-next, .tutorial-speech-close, .seed, .shop-slot, .sun, .pause-btn, .shop-btn, .start-btn');
-if (target) {
-this.audioManager.playSound('click');
-}
-}, { passive: true });
-}
-renderSeedBank() {
-const bank = this.dom.seedBank;
-bank.innerHTML = '';
-if (!window.Account) return;
-const purchased = window.Account.data.purchasedPlants;
-const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
-plantTypes.forEach(type => {
-if (!purchased.includes(type)) return;
-const seed = document.createElement('div');
-seed.className = 'seed';
-seed.id = 'seed' + type.charAt(0).toUpperCase() + type.slice(1);
-seed.dataset.plantType = type;
-let imgSrc = '';
-let cost = 0;
-if (type === 'peashooter') { imgSrc = 'goroxbank.webp'; cost = 100; }
-if (type === 'sunflower') { imgSrc = 'sunbank.webp'; cost = 50; }
-if (type === 'ushlepok') { imgSrc = 'ushlepokbank.webp'; cost = 150; }
-if (type === 'egg') { imgSrc = 'egg.webp'; cost = 50; }
-if (type === 'mina') { imgSrc = 'mina.webp'; cost = 25; }
-seed.innerHTML = <div class="seed-image"><img src="${imgSrc}" alt="${type}"></div> <span class="cost">${cost}</span> <div class="seed-cooldown" id="cooldown${type.charAt(0).toUpperCase() + type.slice(1)}"></div>;
-seed.addEventListener('click', () => this.togglePlantSelection(type));
-bank.appendChild(seed);
-});
-this.dom.seeds = {};
-this.dom.cooldowns = {};
-plantTypes.forEach(type => {
-const el = document.getElementById('seed' + type.charAt(0).toUpperCase() + type.slice(1));
-if (el) this.dom.seeds[type] = el;
-const cd = document.getElementById('cooldown' + type.charAt(0).toUpperCase() + type.slice(1));
-if (cd) this.dom.cooldowns[type] = cd;
-});
-this.updateSeedButtons();
-}
-createLawn() {
-const lawn = this.dom.lawn;
-lawn.innerHTML = '';
-const frag = document.createDocumentFragment();
-for (let r = 0; r < this.rows; r++) {
-this.plants[r] = [];
-const row = document.createElement('div');
-row.className = 'row';
-row.dataset.row = r;
-for (let c = 0; c < this.cols; c++) {
-const cell = document.createElement('div');
-cell.className = 'cell';
-cell.dataset.row = r;
-cell.dataset.col = c;
-cell.style.backgroundImage = url('${((r + c) % 2 === 0) ? IMAGES.grass1 : IMAGES.grass2}');
-row.appendChild(cell);
-this.plants[r][c] = null;
-}
-frag.appendChild(row);
-}
-lawn.appendChild(frag);
-requestAnimationFrame(() => {
-const firstCell = lawn.querySelector('.cell');
-if (firstCell) {
-const rect = firstCell.getBoundingClientRect();
-this.cellWidth = rect.width / (this._scale || 1);
-this.cellHeight = rect.height / (this._scale || 1);
-}
-});
-}
-createMowers() {
-this.mowers = [];
-const rows = this.dom.lawn.querySelectorAll('.row');
-rows.forEach((row, index) => {
-const mower = document.createElement('img');
-mower.src = IMAGES.mower;
-mower.className = 'mower';
-mower.style.left = '-15px';
-row.appendChild(mower);
-this.mowers.push({ row: index, element: mower, active: false, used: false, x: -15 });
-});
-}
-bindEvents() {
-this.dom.lawn.addEventListener('click', (e) => {
-if (this.isPaused) return;
-const cell = e.target.closest('.cell');
-if (cell) this.onCellClick(cell);
-});
-const moveGhost = (clientX, clientY) => {
-if (this.selectedPlant && this.gameRunning && !this.isPaused) {
-const scale = this._scale || 1;
-this.dom.ghostPlant.style.display = 'block';
-this.dom.ghostPlant.style.left = (clientX / scale) + 'px';
-this.dom.ghostPlant.style.top = (clientY / scale) + 'px';
-} else {
-this.dom.ghostPlant.style.display = 'none';
-}
-};
-document.addEventListener('mousemove', (e) => moveGhost(e.clientX, e.clientY), { passive: true });
-document.addEventListener('touchmove', (e) => {
-if (e.touches.length === 1) moveGhost(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
-document.addEventListener('touchstart', (e) => {
-if (e.touches.length === 1) moveGhost(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
-document.addEventListener('keydown', (e) => {
-if (e.key === 'Escape') {
-this.selectedPlant = null;
-this.updateSeedButtons();
-this.dom.ghostPlant.style.display = 'none';
-}
-});
-}
-getScale() { return this._scale || 1; }
-isOnCooldown(type) { return Date.now() < this.plantCooldowns[type]; }
-getPlantCost(type) {
-if (type === 'sunflower') return 50;
-if (type === 'peashooter') return 100;
-if (type === 'egg') return 50;
-if (type === 'ushlepok') return 150;
-if (type === 'mina') return 25;
-return 0;
-}
-getPlantImage(type) {
-if (type === 'sunflower') return IMAGES.sunflower;
-if (type === 'peashooter') return IMAGES.peashooter;
-if (type === 'egg') return IMAGES.egg;
-if (type === 'ushlepok') return IMAGES.ushlepok_idle;
-if (type === 'mina') return IMAGES.mina_sleep;
-return '';
-}
-togglePlantSelection(type) {
-if (!this.gameRunning || this.isPaused) return;
-const cost = this.getPlantCost(type);
-if (this.sunCount < cost) return;
-if (this.isOnCooldown(type)) return;
-if (this.selectedPlant === type) {
-this.selectedPlant = null;
-this.dom.ghostPlant.style.display = 'none';
-} else {
-this.selectedPlant = type;
-this.dom.ghostPlant.src = this.getPlantImage(type);
-}
-this.updateSeedButtons();
-}
-updateSeedButtons() {
-const seeds = this.dom.seeds || {};
-const sun = this.sunCount;
-Object.keys(seeds).forEach(type => {
-const seed = seeds[type];
-const cost = this.getPlantCost(type);
-seed.classList.toggle('selected', this.selectedPlant === type);
-seed.classList.toggle('disabled', sun < cost || this.isOnCooldown(type));
-});
-}
-updateCooldownVisuals() {
-const now = Date.now();
-const cooldowns = this.dom.cooldowns || {};
-for (const type of ALL_PLANT_TYPES) {
-const el = cooldowns[type];
-if (!el) continue;
-const remaining = this.plantCooldowns[type] - now;
-el.style.height = remaining > 0 ? ((remaining / PLANT_COOLDOWNS[type]) * 100) + '%' : '0%';
-}
-}
-onCellClick(cell) {
-if (!this.gameRunning || !this.selectedPlant || this.isPaused) return;
-const row = parseInt(cell.dataset.row, 10);
-const col = parseInt(cell.dataset.col, 10);
-if (this.plants[row][col]) return;
-const cost = this.getPlantCost(this.selectedPlant);
-if (this.sunCount < cost) return;
-if (this.isOnCooldown(this.selectedPlant)) return;
-const plantedType = this.selectedPlant;
-this.sunCount -= cost;
-this.plantCooldowns[plantedType] = Date.now() + PLANT_COOLDOWNS[plantedType];
-this.updateSunDisplay();
-this.audioManager.playSound('planting');
-this.plantOnCell(row, col, plantedType);
-this.selectedPlant = null;
-this.dom.ghostPlant.style.display = 'none';
-this.updateSeedButtons();
-}
-updateSunDisplay() {
-this.dom.sunCount.textContent = this.sunCount;
-this.updateSeedButtons();
-}
-flashElement(element, className, duration = 300) {
-if (!element) return;
-element.classList.add(className);
-setTimeout(() => element.classList.remove(className), duration);
-}
-spawnSun() {
-if (!this.gameRunning || this.isPaused) return;
-const row = Math.floor(Math.random() * this.rows);
-const col = Math.floor(Math.random() * (this.cols - 1));
-const sun = document.createElement('img');
-sun.src = IMAGES.sun;
-sun.className = 'sun';
-const rowElement = document.querySelector(.row[data-row="${row}"]);
-const sunX = col * this.cellWidth + this.cellWidth / 2 - 20;
-sun.style.left = ${sunX}px;
-sun.style.top = '-50px';
-sun.style.cursor = 'pointer';
-sun.addEventListener('click', (e) => { e.stopPropagation(); this.collectSun(sun); });
-rowElement.appendChild(sun);
-this.suns.push(sun);
-let y = -50;
-const fallInterval = setInterval(() => {
-if (!this.gameRunning || this.isPaused) { clearInterval(fallInterval); return; }
-y += 3;
-sun.style.top = ${y}px;
-if (y >= row * this.cellHeight + this.cellHeight / 2 - 20) {
-clearInterval(fallInterval);
-setTimeout(() => {
-if (sun.parentNode) {
-sun.classList.add('sun-fade-out');
-setTimeout(() => { if (sun.parentNode) sun.remove(); }, 500);
-}
-}, 10000);
-}
-}, 30);
-this.intervals.push(fallInterval);
-}
-collectSun(sunElement) {
-if (!this.gameRunning || !sunElement.parentNode || this.isPaused) return;
-this.sunCount += 25;
-this.updateSunDisplay();
-this.audioManager.playSound('sunPickup');
-sunElement.remove();
-const index = this.suns.indexOf(sunElement);
-if (index > -1) this.suns.splice(index, 1);
-}
-resetField() {
-this.selectedPlant = null;
-this.dom.ghostPlant.style.display = 'none';
-this.sunCount = 150;
-this.updateSunDisplay();
-this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
-this.updateCooldownVisuals();
-this.zombies.forEach(z => { if (z.element) z.element.remove(); });
-this.zombies = [];
-this.projectiles.forEach(p => { if (p.element) p.element.remove(); });
-this.projectiles = [];
-this.suns.forEach(s => { if (s.parentNode) s.remove(); });
-this.suns = [];
-document.querySelectorAll('.sun, .projectile, .zombie, .explosion').forEach(el => el.remove());
-this.createLawn();
-this.createMowers();
-this.renderSeedBank();
-}
-gameOver() {
-if (!this.gameRunning) return;
-this.gameRunning = false;
-this.intervals.forEach(clearInterval);
-this.timeouts.forEach(clearTimeout);
-if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
-this.audioManager.stopBackground();
-this.audioManager.playSound('gameover');
-const go = document.getElementById('gameOverScreen');
-if (go) go.classList.remove('hidden');
-}
-winGame() {
-if (!this.gameRunning || this.roundWon) return;
-this.gameRunning = false;
-this.roundWon = true;
-this.intervals.forEach(clearInterval);
-this.timeouts.forEach(clearTimeout);
-if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
-this.audioManager.stopBackground();
-this.audioManager.playSound('win');
-if (window.Account && window.Account.data) {
-window.Account.data.round = (window.Account.data.round || 1) + 1;
-if (window.Account.data.round > window.Account.data.progress.bestWave) {
-window.Account.data.progress.bestWave = window.Account.data.round;
-}
-window.Account.emit();
-}
-const head = document.createElement('img');
-head.src = IMAGES.zondre_head;
-head.style.position = 'absolute';
-head.style.left = '50%';
-head.style.top = '50%';
-head.style.transform = 'translate(-50%, -50%) scale(1)';
-head.style.zIndex = '10000';
-head.style.cursor = 'pointer';
-head.style.transition = 'all 0.6s ease-in-out';
-head.style.width = '120px';
-head.style.height = 'auto';
-this.dom.gameContainer.appendChild(head);
-const returnToMenu = () => {
-if (head.parentNode) head.remove();
-this.resetField();
-this.dom.progressContainer.style.display = 'none';
-this.dom.menuOverlay.classList.remove('hidden');
-this.audioManager.playMenuMusic();
-};
-const autoMenuTimeout = setTimeout(returnToMenu, 2500);
-head.addEventListener('click', () => {
-clearTimeout(autoMenuTimeout);
-head.style.transform = 'translate(-50%, -50%) scale(2.5)';
-head.style.opacity = '0';
-setTimeout(returnToMenu, 500);
-});
-}
-startGame() {
-this.gameRunning = true;
-this.spawnedZombies = 0;
-this.killedZombies = 0;
-this.firstZombieEntered = false;
-this.roundWon = false;
-const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
-this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
-this.dom.progressContainer.style.display = 'block';
-this.updateProgressBar();
-const spawnNext = () => {
-if (!this.gameRunning || this.isPaused || this.spawnedZombies >= this.totalZombies) {
-if (this.spawnedZombies < this.totalZombies) {
-this.spawnTimeout = setTimeout(spawnNext, 1000);
-}
-return;
-}
-this.spawnZombie();
-this.spawnedZombies++;
-const minDelay = Math.max(1500, 3000 - (currentRound - 1) * 250);
-const nextDelay = minDelay + Math.random() * 3500;
-this.spawnTimeout = setTimeout(spawnNext, nextDelay);
-};
-this.spawnTimeout = setTimeout(spawnNext, 20000);
-const sunInterval = setInterval(() => { if (this.gameRunning && !this.isPaused) this.spawnSun(); }, 5000);
-this.intervals.push(sunInterval);
-const gameLoop = setInterval(() => {
-if (!this.gameRunning || this.isPaused) return;
-this.checkPeashooters();
-this.checkSunflowers();
-this.checkUshlepoks();
-this.checkMinas();
-this.updateCooldownVisuals();
-}, 100);
-this.intervals.push(gameLoop);
-}
-updateProgressBar() {
-if (!this.dom.progressBar || !this.dom.progressHead) return;
-const killPct = (this.killedZombies / this.totalZombies) * 100;
-const pct = Math.min(100, killPct);
-this.dom.progressBar.style.width = pct + '%';
-this.dom.progressHead.style.right = pct + '%';
-if (pct >= 100 && !this.roundWon) {
-this.winGame();
-}
-}
-}
-window.AudioManager = AudioManager;
-window.Game = Game;
-window.IMAGES = IMAGES;
-window.AUDIO_FILES = AUDIO_FILES;
-window.PLANT_COOLDOWNS = PLANT_COOLDOWNS;
-window.CONE_HP = CONE_HP;
-window.ZOMBIE_HP = ZOMBIE_HP;
-window.USHLEPOK_CHEW_TIME = USHLEPOK_CHEW_TIME;
-window.USHLEPOK_BITE_TIME = USHLEPOK_BITE_TIME;
-window.USHLEPOK_SHOOT_DELAY = USHLEPOK_SHOOT_DELAY;
-window.USHLEPOK_SHOOT_DAMAGE = USHLEPOK_SHOOT_DAMAGE;
-window.USHLEPOK_RANGE_CELLS = USHLEPOK_RANGE_CELLS;
-window.EGG_KRUMI_CHANCE = EGG_KRUMI_CHANCE;
-window.MINA_ARM_TIME = MINA_ARM_TIME;
-window.MINA_DAMAGE = MINA_DAMAGE;
-window.MINA_HP = MINA_HP;
-window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
-window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
-window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
-window.addEventListener('load', () => {
-window.__game = new window.Game();
-});
+                ...Object.values(AUDIO_FILES),
+                'menu.mp3', 'yes.png', 'no.png', 'ддщ.webp', 'играть.png', 'фон1.png', 'three.png',
+                'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
+                'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
+                'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
+                'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
+                'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png'
+            ];
+            const unique = [...new Set(urls)];
+            const total = unique.length;
+            const progressEl = this.dom.loadingProgress;
+            const barFill = this.dom.loadingBarFill;
+            const barZombie = this.dom.loadingZombie;
+            const fileEl = this.dom.loadingFile;
+            const perFile = unique.map(url => ({ url, pct: 0, done: false }));
+            let completed = false;
+            const computeOverall = () => {
+                const sum = perFile.reduce((acc, f) => acc + (f.done ? 100 : f.pct), 0);
+                return total ? sum / total : 100;
+            };
+            const render = (currentName, currentPct) => {
+                const overall = computeOverall();
+                const doneCount = perFile.filter(f => f.done).length;
+                progressEl.textContent = `${doneCount} / ${total}  (${overall.toFixed(0)}%)`;
+                barFill.style.width = overall + '%';
+                barZombie.style.left = overall + '%';
+                if (currentName) fileEl.textContent = `${currentName} — ${Math.min(100, currentPct).toFixed(0)}%`;
+            };
+            render();
+            const finish = () => {
+                if (completed) return;
+                completed = true;
+                perFile.forEach(f => { f.done = true; f.pct = 100; });
+                render('Готово', 100);
+                setTimeout(() => {
+                    this.dom.loadingScreen.classList.add('hidden');
+                    this.setupSplashAndMenu();
+                }, 400);
+            };
+            if (total === 0) { finish(); return; }
+            const checkDone = () => { if (perFile.every(f => f.done)) finish(); };
+            perFile.forEach(entry => {
+                const url = entry.url;
+                const isAudio = /.(mp3|wav|ogg)$/i.test(url);
+                const isVideo = /.(webm|mp4)$/i.test(url);
+                let el;
+                const onProgress = (loaded, totalBytes) => {
+                    if (entry.done) return;
+                    entry.pct = totalBytes > 0 ? Math.min(99, (loaded / totalBytes) * 100) : Math.min(99, entry.pct + 1);
+                    render(url, entry.pct);
+                };
+                const onLoad = () => {
+                    if (entry.done) return;
+                    entry.done = true; entry.pct = 100;
+                    render(url, 100); checkDone();
+                };
+                const onError = () => {
+                    if (entry.done) return;
+                    entry.done = true; entry.pct = 100;
+                    render(url, 100); checkDone();
+                };
+                if (isAudio) {
+                    el = new Audio();
+                    el.addEventListener('progress', () => {
+                        if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration);
+                    });
+                    el.addEventListener('canplaythrough', onLoad, { once: true });
+                    el.addEventListener('error', onError, { once: true });
+                    el.addEventListener('stalled', onError, { once: true });
+                    el.src = url; el.load();
+                } else if (isVideo) {
+                    el = document.createElement('video');
+                    el.addEventListener('progress', () => {
+                        if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration);
+                    });
+                    el.addEventListener('loadeddata', onLoad, { once: true });
+                    el.addEventListener('canplaythrough', onLoad, { once: true });
+                    el.addEventListener('error', onError, { once: true });
+                    el.src = url; el.load();
+                } else {
+                    el = new Image();
+                    el.addEventListener('load', onLoad, { once: true });
+                    el.addEventListener('error', onError, { once: true });
+                    el.src = url;
+                }
+                setTimeout(() => { if (!entry.done) onError(); }, 30000);
+            });
+            setTimeout(() => { if (!completed) finish(); }, 35000);
+        }
+
+        setupPauseMenu() {
+            const pBtn = this.dom.pauseBtn;
+            const pMenu = this.dom.pauseMenu;
+            if (!pBtn || !pMenu) return;
+            pBtn.addEventListener('click', () => {
+                if (this.isPaused) return;
+                this.isPaused = true;
+                this.audioManager.playSound('pause');
+                pMenu.classList.add('open');
+            });
+            this.dom.resumeBtn.addEventListener('click', () => {
+                pMenu.classList.remove('open');
+                this.isPaused = false;
+            });
+            pMenu.addEventListener('click', (e) => {
+                if (e.target === pMenu) {
+                    pMenu.classList.remove('open');
+                    this.isPaused = false;
+                }
+            });
+            this.dom.musicToggleBtn.addEventListener('click', () => {
+                const enabled = this.audioManager.toggleMusic();
+                this.dom.musicToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+            this.dom.soundToggleBtn.addEventListener('click', () => {
+                const enabled = this.audioManager.toggleSound();
+                this.dom.soundToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+            this.dom.resetProgressBtnPause.addEventListener('click', () => {
+                const confirmed = confirm('Точно сбросить прогресс?');
+                if (confirmed) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            });
+        }
+
+        setupZoom() {
+            this.dom.zoomIn.addEventListener('click', () => {
+                if (this._zoom < 1.5) {
+                    this._zoom += 0.1;
+                    this.adjustScale();
+                }
+            });
+            this.dom.zoomOut.addEventListener('click', () => {
+                if (this._zoom > 0.5) {
+                    this._zoom -= 0.1;
+                    this.adjustScale();
+                }
+            });
+        }
+
+        setupSplashAndMenu() {
+            const splash = this.dom.splashScreen;
+            const menu = this.dom.menuOverlay;
+            const startBtn = this.dom.startBtn;
+            splash.classList.remove('hidden');
+            menu.classList.add('hidden');
+            setTimeout(() => {
+                splash.classList.add('hidden');
+                menu.classList.remove('hidden');
+                this.audioManager.playMenuMusic();
+            }, 2000);
+            startBtn.addEventListener('click', () => {
+                this.audioManager.stopMenuMusic();
+                menu.classList.add('hidden');
+                this.startGame();
+                if (this.audioManager.musicEnabled) this.audioManager.playBackground();
+            });
+            const shopBtn = document.getElementById('shopBtn');
+            if (shopBtn) {
+                shopBtn.addEventListener('click', () => {
+                    if (window.Shop) window.Shop.open();
+                });
+            }
+        }
+
+        init() {
+            this.createLawn();
+            this.createMowers();
+            this.bindEvents();
+            this.updateSunDisplay();
+            this.setupPauseMenu();
+            this.setupZoom();
+            this.renderSeedBank();
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('button, .pause-menu-btn, .tutorial-speech-next, .tutorial-speech-close, .seed, .shop-slot, .sun, .pause-btn, .shop-btn, .start-btn');
+                if (target) {
+                    this.audioManager.playSound('click');
+                }
+            }, { passive: true });
+        }
+
+        renderSeedBank() {
+            const bank = this.dom.seedBank;
+            bank.innerHTML = '';
+            if (!window.Account) return;
+            const purchased = window.Account.data.purchasedPlants;
+            const plantTypes = ['peashooter', 'sunflower', 'ushlepok', 'egg', 'mina'];
+            plantTypes.forEach(type => {
+                if (!purchased.includes(type)) return;
+                const seed = document.createElement('div');
+                seed.className = 'seed';
+                seed.id = 'seed' + type.charAt(0).toUpperCase() + type.slice(1);
+                seed.dataset.plantType = type;
+                let imgSrc = '';
+                let cost = 0;
+                if (type === 'peashooter') { imgSrc = 'goroxbank.webp'; cost = 100; }
+                if (type === 'sunflower') { imgSrc = 'sunbank.webp'; cost = 50; }
+                if (type === 'ushlepok') { imgSrc = 'ushlepokbank.webp'; cost = 150; }
+                if (type === 'egg') { imgSrc = 'egg.webp'; cost = 50; }
+                if (type === 'mina') { imgSrc = 'mina.webp'; cost = 25; }
+                seed.innerHTML = `<div class="seed-image"><img src="${imgSrc}" alt="${type}"></div> <span class="cost">${cost}</span> <div class="seed-cooldown" id="cooldown${type.charAt(0).toUpperCase() + type.slice(1)}"></div>`;
+                seed.addEventListener('click', () => this.togglePlantSelection(type));
+                bank.appendChild(seed);
+            });
+            this.dom.seeds = {};
+            this.dom.cooldowns = {};
+            plantTypes.forEach(type => {
+                const el = document.getElementById('seed' + type.charAt(0).toUpperCase() + type.slice(1));
+                if (el) this.dom.seeds[type] = el;
+                const cd = document.getElementById('cooldown' + type.charAt(0).toUpperCase() + type.slice(1));
+                if (cd) this.dom.cooldowns[type] = cd;
+            });
+            this.updateSeedButtons();
+        }
+
+        createLawn() {
+            const lawn = this.dom.lawn;
+            lawn.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            for (let r = 0; r < this.rows; r++) {
+                this.plants[r] = [];
+                const row = document.createElement('div');
+                row.className = 'row';
+                row.dataset.row = r;
+                for (let c = 0; c < this.cols; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.style.backgroundImage = `url('${((r + c) % 2 === 0) ? IMAGES.grass1 : IMAGES.grass2}')`;
+                    row.appendChild(cell);
+                    this.plants[r][c] = null;
+                }
+                frag.appendChild(row);
+            }
+            lawn.appendChild(frag);
+            requestAnimationFrame(() => {
+                const firstCell = lawn.querySelector('.cell');
+                if (firstCell) {
+                    const rect = firstCell.getBoundingClientRect();
+                    this.cellWidth = rect.width / (this._scale || 1);
+                    this.cellHeight = rect.height / (this._scale || 1);
+                }
+            });
+        }
+
+        createMowers() {
+            this.mowers = [];
+            const rows = this.dom.lawn.querySelectorAll('.row');
+            rows.forEach((row, index) => {
+                const mower = document.createElement('img');
+                mower.src = IMAGES.mower;
+                mower.className = 'mower';
+                mower.style.left = '-15px';
+                row.appendChild(mower);
+                this.mowers.push({ row: index, element: mower, active: false, used: false, x: -15 });
+            });
+        }
+
+        bindEvents() {
+            this.dom.lawn.addEventListener('click', (e) => {
+                if (this.isPaused) return;
+                const cell = e.target.closest('.cell');
+                if (cell) this.onCellClick(cell);
+            });
+            const moveGhost = (clientX, clientY) => {
+                if (this.selectedPlant && this.gameRunning && !this.isPaused) {
+                    const scale = this._scale || 1;
+                    this.dom.ghostPlant.style.display = 'block';
+                    this.dom.ghostPlant.style.left = (clientX / scale) + 'px';
+                    this.dom.ghostPlant.style.top = (clientY / scale) + 'px';
+                } else {
+                    this.dom.ghostPlant.style.display = 'none';
+                }
+            };
+            document.addEventListener('mousemove', (e) => moveGhost(e.clientX, e.clientY), { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) moveGhost(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) moveGhost(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    this.selectedPlant = null;
+                    this.updateSeedButtons();
+                    this.dom.ghostPlant.style.display = 'none';
+                }
+            });
+        }
+
+        getScale() { return this._scale || 1; }
+        isOnCooldown(type) { return Date.now() < this.plantCooldowns[type]; }
+
+        getPlantCost(type) {
+            if (type === 'sunflower') return 50;
+            if (type === 'peashooter') return 100;
+            if (type === 'egg') return 50;
+            if (type === 'ushlepok') return 150;
+            if (type === 'mina') return 25;
+            return 0;
+        }
+
+        getPlantImage(type) {
+            if (type === 'sunflower') return IMAGES.sunflower;
+            if (type === 'peashooter') return IMAGES.peashooter;
+            if (type === 'egg') return IMAGES.egg;
+            if (type === 'ushlepok') return IMAGES.ushlepok_idle;
+            if (type === 'mina') return IMAGES.mina_sleep;
+            return '';
+        }
+
+        togglePlantSelection(type) {
+            if (!this.gameRunning || this.isPaused) return;
+            const cost = this.getPlantCost(type);
+            if (this.sunCount < cost) return;
+            if (this.isOnCooldown(type)) return;
+            if (this.selectedPlant === type) {
+                this.selectedPlant = null;
+                this.dom.ghostPlant.style.display = 'none';
+            } else {
+                this.selectedPlant = type;
+                this.dom.ghostPlant.src = this.getPlantImage(type);
+            }
+            this.updateSeedButtons();
+        }
+
+        updateSeedButtons() {
+            const seeds = this.dom.seeds || {};
+            const sun = this.sunCount;
+            Object.keys(seeds).forEach(type => {
+                const seed = seeds[type];
+                const cost = this.getPlantCost(type);
+                seed.classList.toggle('selected', this.selectedPlant === type);
+                seed.classList.toggle('disabled', sun < cost || this.isOnCooldown(type));
+            });
+        }
+
+        updateCooldownVisuals() {
+            const now = Date.now();
+            const cooldowns = this.dom.cooldowns || {};
+            for (const type of ALL_PLANT_TYPES) {
+                const el = cooldowns[type];
+                if (!el) continue;
+                const remaining = this.plantCooldowns[type] - now;
+                el.style.height = remaining > 0 ? ((remaining / PLANT_COOLDOWNS[type]) * 100) + '%' : '0%';
+            }
+        }
+
+        onCellClick(cell) {
+            if (!this.gameRunning || !this.selectedPlant || this.isPaused) return;
+            const row = parseInt(cell.dataset.row, 10);
+            const col = parseInt(cell.dataset.col, 10);
+            if (this.plants[row][col]) return;
+            const cost = this.getPlantCost(this.selectedPlant);
+            if (this.sunCount < cost) return;
+            if (this.isOnCooldown(this.selectedPlant)) return;
+            const plantedType = this.selectedPlant;
+            this.sunCount -= cost;
+            this.plantCooldowns[plantedType] = Date.now() + PLANT_COOLDOWNS[plantedType];
+            this.updateSunDisplay();
+            this.audioManager.playSound('planting');
+            this.plantOnCell(row, col, plantedType);
+            this.selectedPlant = null;
+            this.dom.ghostPlant.style.display = 'none';
+            this.updateSeedButtons();
+        }
+
+        updateSunDisplay() {
+            this.dom.sunCount.textContent = this.sunCount;
+            this.updateSeedButtons();
+        }
+
+        flashElement(element, className, duration = 300) {
+            if (!element) return;
+            element.classList.add(className);
+            setTimeout(() => element.classList.remove(className), duration);
+        }
+
+        spawnSun() {
+            if (!this.gameRunning || this.isPaused) return;
+            const row = Math.floor(Math.random() * this.rows);
+            const col = Math.floor(Math.random() * (this.cols - 1));
+            const sun = document.createElement('img');
+            sun.src = IMAGES.sun;
+            sun.className = 'sun';
+            const rowElement = document.querySelector(`.row[data-row="${row}"]`);
+            const sunX = col * this.cellWidth + this.cellWidth / 2 - 20;
+            sun.style.left = `${sunX}px`;
+            sun.style.top = '-50px';
+            sun.style.cursor = 'pointer';
+            sun.addEventListener('click', (e) => { e.stopPropagation(); this.collectSun(sun); });
+            rowElement.appendChild(sun);
+            this.suns.push(sun);
+            let y = -50;
+            const fallInterval = setInterval(() => {
+                if (!this.gameRunning || this.isPaused) { clearInterval(fallInterval); return; }
+                y += 3;
+                sun.style.top = `${y}px`;
+                if (y >= row * this.cellHeight + this.cellHeight / 2 - 20) {
+                    clearInterval(fallInterval);
+                    setTimeout(() => {
+                        if (sun.parentNode) {
+                            sun.classList.add('sun-fade-out');
+                            setTimeout(() => { if (sun.parentNode) sun.remove(); }, 500);
+                        }
+                    }, 10000);
+                }
+            }, 30);
+            this.intervals.push(fallInterval);
+        }
+
+        collectSun(sunElement) {
+            if (!this.gameRunning || !sunElement.parentNode || this.isPaused) return;
+            this.sunCount += 25;
+            this.updateSunDisplay();
+            this.audioManager.playSound('sunPickup');
+            sunElement.remove();
+            const index = this.suns.indexOf(sunElement);
+            if (index > -1) this.suns.splice(index, 1);
+        }
+
+        resetField() {
+            this.selectedPlant = null;
+            this.dom.ghostPlant.style.display = 'none';
+            this.sunCount = 150;
+            this.updateSunDisplay();
+            this.plantCooldowns = { sunflower: 0, peashooter: 0, egg: 0, ushlepok: 0, mina: 0 };
+            this.updateCooldownVisuals();
+            this.zombies.forEach(z => { if (z.element) z.element.remove(); });
+            this.zombies = [];
+            this.projectiles.forEach(p => { if (p.element) p.element.remove(); });
+            this.projectiles = [];
+            this.suns.forEach(s => { if (s.parentNode) s.remove(); });
+            this.suns = [];
+            document.querySelectorAll('.sun, .projectile, .zombie, .explosion').forEach(el => el.remove());
+            this.createLawn();
+            this.createMowers();
+            this.renderSeedBank();
+        }
+
+        gameOver() {
+            if (!this.gameRunning) return;
+            this.gameRunning = false;
+            this.intervals.forEach(clearInterval);
+            this.timeouts.forEach(clearTimeout);
+            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
+            this.audioManager.stopBackground();
+            this.audioManager.playSound('gameover');
+            const go = document.getElementById('gameOverScreen');
+            if (go) go.classList.remove('hidden');
+        }
+
+        winGame() {
+            if (!this.gameRunning || this.roundWon) return;
+            this.gameRunning = false;
+            this.roundWon = true;
+            this.intervals.forEach(clearInterval);
+            this.timeouts.forEach(clearTimeout);
+            if (this.spawnTimeout) clearTimeout(this.spawnTimeout);
+            this.audioManager.stopBackground();
+            this.audioManager.playSound('win');
+            if (window.Account && window.Account.data) {
+                window.Account.data.round = (window.Account.data.round || 1) + 1;
+                if (window.Account.data.round > window.Account.data.progress.bestWave) {
+                    window.Account.data.progress.bestWave = window.Account.data.round;
+                }
+                window.Account.emit();
+            }
+            const head = document.createElement('img');
+            head.src = IMAGES.zondre_head;
+            head.style.position = 'absolute';
+            head.style.left = '50%';
+            head.style.top = '50%';
+            head.style.transform = 'translate(-50%, -50%) scale(1)';
+            head.style.zIndex = '10000';
+            head.style.cursor = 'pointer';
+            head.style.transition = 'all 0.6s ease-in-out';
+            head.style.width = '120px';
+            head.style.height = 'auto';
+            this.dom.gameContainer.appendChild(head);
+            const returnToMenu = () => {
+                if (head.parentNode) head.remove();
+                this.resetField();
+                this.dom.progressContainer.style.display = 'none';
+                this.dom.menuOverlay.classList.remove('hidden');
+                this.audioManager.playMenuMusic();
+            };
+            const autoMenuTimeout = setTimeout(returnToMenu, 2500);
+            head.addEventListener('click', () => {
+                clearTimeout(autoMenuTimeout);
+                head.style.transform = 'translate(-50%, -50%) scale(2.5)';
+                head.style.opacity = '0';
+                setTimeout(returnToMenu, 500);
+            });
+        }
+
+        startGame() {
+            this.gameRunning = true;
+            this.spawnedZombies = 0;
+            this.killedZombies = 0;
+            this.firstZombieEntered = false;
+            this.roundWon = false;
+            const currentRound = (window.Account && window.Account.data && window.Account.data.round) ? window.Account.data.round : 1;
+            this.totalZombies = TOTAL_ZOMBIES + (currentRound - 1) * 5;
+            this.dom.progressContainer.style.display = 'block';
+            this.updateProgressBar();
+            const spawnNext = () => {
+                if (!this.gameRunning || this.isPaused || this.spawnedZombies >= this.totalZombies) {
+                    if (this.spawnedZombies < this.totalZombies) {
+                        this.spawnTimeout = setTimeout(spawnNext, 1000);
+                    }
+                    return;
+                }
+                this.spawnZombie();
+                this.spawnedZombies++;
+                const minDelay = Math.max(1500, 3000 - (currentRound - 1) * 250);
+                const nextDelay = minDelay + Math.random() * 3500;
+                this.spawnTimeout = setTimeout(spawnNext, nextDelay);
+            };
+            this.spawnTimeout = setTimeout(spawnNext, 20000);
+            const sunInterval = setInterval(() => { if (this.gameRunning && !this.isPaused) this.spawnSun(); }, 5000);
+            this.intervals.push(sunInterval);
+            const gameLoop = setInterval(() => {
+                if (!this.gameRunning || this.isPaused) return;
+                this.checkPeashooters();
+                this.checkSunflowers();
+                this.checkUshlepoks();
+                this.checkMinas();
+                this.updateCooldownVisuals();
+            }, 100);
+            this.intervals.push(gameLoop);
+        }
+
+        updateProgressBar() {
+            if (!this.dom.progressBar || !this.dom.progressHead) return;
+            const killPct = (this.killedZombies / this.totalZombies) * 100;
+            const pct = Math.min(100, killPct);
+            this.dom.progressBar.style.width = pct + '%';
+            this.dom.progressHead.style.right = pct + '%';
+            if (pct >= 100 && !this.roundWon) {
+                this.winGame();
+            }
+        }
+    }
+
+    window.AudioManager = AudioManager;
+    window.Game = Game;
+    window.IMAGES = IMAGES;
+    window.AUDIO_FILES = AUDIO_FILES;
+    window.PLANT_COOLDOWNS = PLANT_COOLDOWNS;
+    window.CONE_HP = CONE_HP;
+    window.ZOMBIE_HP = ZOMBIE_HP;
+    window.USHLEPOK_CHEW_TIME = USHLEPOK_CHEW_TIME;
+    window.USHLEPOK_BITE_TIME = USHLEPOK_BITE_TIME;
+    window.USHLEPOK_SHOOT_DELAY = USHLEPOK_SHOOT_DELAY;
+    window.USHLEPOK_SHOOT_DAMAGE = USHLEPOK_SHOOT_DAMAGE;
+    window.USHLEPOK_RANGE_CELLS = USHLEPOK_RANGE_CELLS;
+    window.EGG_KRUMI_CHANCE = EGG_KRUMI_CHANCE;
+    window.MINA_ARM_TIME = MINA_ARM_TIME;
+    window.MINA_DAMAGE = MINA_DAMAGE;
+    window.MINA_HP = MINA_HP;
+    window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
+    window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
+    window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
+    window.addEventListener('load', () => {
+        window.__game = new window.Game();
+    });
 })();
