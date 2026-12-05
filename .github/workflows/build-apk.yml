@@ -17,11 +17,12 @@ jobs:
         with:
           path: repo
 
-      - name: Подготовка папки игры
+      - name: Подготовка папки игры и иконки
         run: |
-          mkdir -p app/www
+          mkdir -p app/www app/assets
           cp -r repo/* app/www/
           rm -rf app/www/.github
+          cp repo/loil.png app/assets/icon.png
 
       - name: Настройка Node.js и Java
         uses: actions/setup-node@v4
@@ -32,13 +33,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Сборка Android-проекта (Capacitor)
+      - name: Сборка Android-проекта и генерация иконок
         working-directory: ./app
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "PVM" "com.artem.pvm" --web-dir=www
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync
 
       - name: Компиляция APK
