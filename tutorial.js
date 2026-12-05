@@ -31,7 +31,7 @@
         playerName = window.Account.nick || "ИГРОК";
         const startBtn = document.getElementById('startBtn');
         const shopBtn = document.getElementById('shopBtn');
-        
+
         if (startBtn) startBtn.style.display = 'none';
         if (shopBtn) shopBtn.style.display = 'none';
 
@@ -46,7 +46,7 @@
             nextBtn.onclick = () => {
                 currentStep++;
                 updateTutText(getStepText(currentStep));
-                
+
                 if (currentStep === 3) {
                     if (shopBtn) shopBtn.style.display = 'block';
                     nextBtn.style.display = 'none';
@@ -70,7 +70,7 @@
                 if (shopBtn) shopBtn.style.display = 'none';
                 isInShop = true;
                 window.__isTutorialShop = true;
-                
+
                 setTimeout(() => {
                     if (window.Shop) window.Shop.open();
                     updateShopText("ПРИВЕТ, Я ТЕБЕ ДАМ ГОРОХОСТРЕЛА, БЕСПЛАТНО НЕ БОЙСЯ. КУПИ ЕГО И МОЖЕШЬ ВЫЙТИ ИЗ МАГАЗИНА");
@@ -89,14 +89,14 @@
                         updateShopText("У ТЕБЯ ПОКА ЧТО НЕТ РАСТЕНИЙ, КУПИ ЧТО ТО");
                         return;
                     }
-                    
+
                     e.stopImmediatePropagation();
                     isInShop = false;
                     window.__isTutorialShop = false;
 
                     setTimeout(() => {
                         if (window.Shop) window.Shop.close();
-                        
+
                         if (!tutorialFinished) {
                             currentStep = 5;
                             if (tut) tut.classList.add('open');
@@ -116,7 +116,7 @@
                 if (!tutorialFinished && currentStep === 5) {
                     tutorialFinished = true;
                     if (tut) tut.classList.remove('open');
-                    
+
                     setTimeout(() => {
                         if (tut) tut.classList.add('open');
                         updateTutText("У ТЕБЯ ЕСТЬ ГОРОХОСТРЕЛ ЗА 100 СОЛНЦЕ, ПОСАДИ ЕГО НА ЛЮБУЮ КЛЕТКУ");
@@ -124,7 +124,7 @@
                         if (nextB) nextB.style.display = 'none';
                         const closeB = document.getElementById('tutorialSpeechClose');
                         if (closeB) closeB.style.display = 'flex';
-                        
+
                         setTimeout(() => {
                             if (tut) tut.classList.remove('open');
                         }, 8000);
